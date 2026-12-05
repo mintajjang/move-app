@@ -99,7 +99,8 @@ button{cursor:pointer}
 .ib{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center;position:relative}
 .ib .i{color:var(--ink)}
 .ib.on{background:var(--gh);border:0}.ib.on .i{color:#fff}
-.tw{display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 14px;font-weight:600;font-size:14px}
+.tw{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;padding:0 14px;font-weight:600;font-size:14px}
+.ib svg{display:block}
 @media(max-width:700px){.tw .t{display:none}.tw{width:44px;padding:0}}
 @media(max-width:430px){.brand h1{font-size:17px;white-space:nowrap}.logo{width:36px;height:36px;border-radius:11px}.logo .i{width:22px;height:22px}.ib,.tw{width:40px;height:40px}.tools{gap:4px}.brand{gap:8px}}
 .steps{max-width:1240px;margin:10px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -161,6 +162,8 @@ button{cursor:pointer}
 .cap .big{grid-column:1/-1;min-height:58px;font-size:17px;border-radius:18px}
 .cap .big .i{width:24px;height:24px}
 .cap input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cap .btn{white-space:nowrap;font-size:15px}
+@media(max-width:900px){#bCam{display:none}}
 details.tips{border-top:1px solid var(--line);padding-top:6px}
 details.tips summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
 details.tips summary::-webkit-details-marker{display:none}
@@ -229,7 +232,10 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <section class="stage">
     <style>
 .refplay{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#1a2a6c,#2457f5 55%,#14b0e6);aspect-ratio:3/4}
-.refplay canvas{position:absolute;inset:0;width:100%;height:100%}
+.refplay canvas,.refplay video{position:absolute;inset:0;width:100%;height:100%}
+.refplay video{object-fit:contain;background:#0b1430}
+.refplay .tg{position:absolute;right:8px;bottom:8px;border:0;border-radius:99px;background:rgba(255,255,255,.9);color:#0f172a;font-size:12px;font-weight:700;padding:6px 10px;min-height:32px}
+.camv .pip{position:absolute;right:10px;bottom:10px;width:30%;max-width:180px;aspect-ratio:3/4;object-fit:contain;background:#0b1430;border-radius:12px;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .refplay span{position:absolute;left:10px;top:8px;font-size:12px;font-weight:700;color:#fff;opacity:.9}
 .mv img{width:38px;height:46px;object-fit:cover;border-radius:10px;display:block}
 .refban{display:flex;align-items:center;gap:8px;background:var(--gh);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;font-weight:700;font-size:14px}
@@ -249,7 +255,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .rrow .ic{width:48px;height:60px;border-radius:10px;overflow:hidden;background:var(--solid);display:grid;place-items:center;color:var(--mut)}
 .rrow .ic img{width:100%;height:100%;object-fit:cover}.rrow .ic svg{width:30px;height:42px}
 .rrow b{display:block;font-size:15px}.rrow small{color:var(--mut);font-size:12px}
-.rrow .acts{display:flex;gap:6px}
+.rrow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.rrow:has([data-clip]){grid-template-columns:48px minmax(0,1fr)}.rrow:has([data-clip]) .acts{grid-column:1/-1}}
+.refgrid.hasref{grid-template-columns:minmax(0,1fr)}.refgrid.hasref .figs{grid-template-columns:minmax(0,1fr)!important;max-width:560px}
 .flt2{display:flex;gap:8px;margin-bottom:10px}
 .gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .gsum div{background:var(--soft);border-radius:14px;padding:10px 12px}.gsum b{display:block;font-size:22px;font-weight:800;line-height:1.1}.gsum span{font-size:12px;color:var(--mut);font-weight:600}
@@ -519,7 +527,7 @@ textarea.inp{min-height:160px;font-family:ui-monospace,monospace;font-size:14px}
   <div class="reflist" id="refList"></div>
   <input type="file" id="fRefVid" accept="video/*" class="hidden">
   <div class="grid2"><button class="btn" id="bRefExp"><svg class="i"><use href="#i-down"/></svg>시범 파일 내보내기</button><label class="btn" for="fRefImp"><svg class="i"><use href="#i-up"/></svg>시범 파일 불러오기</label><input type="file" id="fRefImp" accept=".json,application/json" class="hidden"></div>
-  <p class="note" style="margin:0">학생 기기에서 쓰려면 내보낸 <b>refs.json</b>을 GitHub Pages의 index.html 옆에 올려 두세요. 앱을 열면 자동으로 불러와요. 영상은 올라가지 않고 관절 점·선 데이터와 아이콘 사진만 담겨요.</p>
+  <p class="note" style="margin:0"><b>학생 기기에서 쓰려면</b> ① ‘시범 파일 내보내기’로 받은 <b>refs.json</b>을 GitHub 저장소의 index.html 옆에 올려요. ② 시범 영상도 보이게 하려면 각 줄의 <b>영상 받기</b>로 받은 파일(예: jump.mp4)을 저장소의 <b>videos</b> 폴더에 올려요. 앱이 자동으로 찾아서 보여줘요.</p>
 </div></div>
 
 <style>
@@ -536,7 +544,7 @@ textarea.inp{min-height:160px;font-family:ui-monospace,monospace;font-size:14px}
 </style>
 <div class="dlg hidden" id="dCam" role="dialog" aria-modal="true" aria-labelledby="hCam"><div class="cam">
   <div class="hd"><h2 id="hCam">촬영하기</h2><button class="ib" id="bCamClose" aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="camv" id="camBox"><video id="camV" playsinline muted autoplay></video><div class="guide" id="camGuide"></div><canvas id="camG"></canvas><span class="gtip hidden" id="camTip">흰 선 = 선생님 시범 · 따라 해요!</span><div class="cd" id="camCd"></div><span class="rec hidden" id="camRec">● REC 0.0초</span></div>
+  <div class="camv" id="camBox"><video id="camV" playsinline muted autoplay></video><div class="guide" id="camGuide"></div><canvas id="camG"></canvas><video id="camPip" class="pip hidden" muted playsinline loop></video><span class="gtip hidden" id="camTip">흰 선 = 선생님 시범 · 따라 해요!</span><div class="cd" id="camCd"></div><span class="rec hidden" id="camRec">● REC 0.0초</span></div>
   <p class="note" style="margin:0">점선 안에 전신이 들어오게 서요. 3초 뒤 녹화가 시작되고 최대 15초 뒤 자동으로 멈춰요.</p>
   <div class="camacts"><button class="ib" id="bCamFlip" aria-label="카메라 전환" style="width:58px;height:58px;border-radius:18px"><svg class="i"><use href="#i-flip"/></svg></button><button class="btn hot" id="bCamRec"><span class="t">● 녹화 시작</span></button></div>
 </div></div>
@@ -608,37 +616,37 @@ const it=(k,n,ph,tip,lo,hi,pts)=>({k,n,ph,tip,lo,hi,pts});
 /* ---------- movements: 영상 속 11가지 이동 움직임 ---------- */
 const MOVES=[
  {id:'walk',n:'걷기',en:'Walking',rec:'f',d:'발뒤꿈치부터 닿으며 한 발씩 번갈아 앞으로. 팔은 반대 다리와 함께 자연스럽게 흔들어요.',
-  tips:['카메라를 허리 높이에 두고 이동 방향과 직각으로 놓아요.','카메라에서 4~5m 떨어져 화면 가로로 지나가며 4~6걸음 걸어요.'],
+  tips:['카메라를 허리 높이로 학생 정면에 고정해요.','4~5m 떨어져 카메라 쪽으로 4~6걸음 걸어오거나 제자리 걷기를 해요.'],
   s:[it('opp','팔다리 엇갈려 흔들기','이동 중','오른발이 나갈 때 왼팔이 앞으로 와요.',.3,1,25),it('lean','상체 곧게 세우기','이동 중','머리부터 엉덩이까지 한 줄로 세우고 앞을 봐요.',0,12,25),it('fly','한 발은 항상 땅에','이동 중','뛰지 말고 한 발이 땅에 닿아 있게 걸어요.',0,5,25),it('stride','알맞은 보폭','이동 중','발을 끌지 말고 몸통 길이만큼 성큼 내디뎌요.',.6,1.4,25)],
   f:[it('armSwing','팔 흔들기','이동 중','팔을 몸 옆에서 앞뒤로 자연스럽게 흔들어요.',.15,.8,30),it('lean','몸 좌우로 기울지 않기','이동 중','어깨가 한쪽으로 기울지 않게 바르게 걸어요.',0,8,35),it('fly','한 발은 항상 땅에','이동 중','뛰지 말고 한 발이 땅에 닿아 있게 걸어요.',0,5,35)],
   pose:{s:{h:[50,22],s:[50,38],p:[50,78],a:[[56,58],[61,75]],b:[[44,58],[39,73]],l:[[58,108],[66,140]],m:[[46,110],[38,139]],g:1},f:{h:[50,22],sl:[40,38],sr:[60,38],pl:[44,76],pr:[56,76],el:[36,56],hl:[36,72],er:[64,56],hr:[66,72],kl:[44,108],fl:[44,140],kr:[57,106],fr:[58,134]}}},
  {id:'run',n:'달리기',en:'Running',rec:'f',d:'두 발이 모두 땅에서 떨어지는 순간이 있는 빠른 이동. 팔꿈치를 굽혀 다리와 반대로 힘차게 흔들어요.',
-  tips:['카메라를 고정하고 화면을 가로질러 달려요.','5m 이상 떨어져 전신이 계속 보이게 찍어요.'],
+  tips:['카메라를 정면 5m 이상 떨어진 곳에 고정해요.','카메라 쪽으로 달려오거나 제자리 뛰기를 하며 전신이 계속 보이게 해요.'],
   s:[it('fly','두 발이 뜨는 순간','이동 중','발끝으로 땅을 밀어 두 발이 잠깐 뜨게 달려요.',10,45,20),it('elbow','팔꿈치 직각으로 굽히기','이동 중','팔꿈치를 ㄴ자로 굽혀 앞뒤로 흔들어요.',70,110,20),it('opp','팔다리 엇갈려 흔들기','이동 중','다리와 반대쪽 팔이 함께 앞으로 나와요.',.3,1,20),it('thigh','무릎 앞으로 들어올리기','이동 중','앞으로 나가는 무릎을 허벅지가 비스듬히 설 만큼 올려요.',45,90,20),it('lean','상체 살짝 앞으로','이동 중','몸을 살짝 앞으로 기울여 달려요. 너무 숙이면 안 돼요.',5,20,20)],
   f:[it('fly','두 발이 뜨는 순간','이동 중','발끝으로 땅을 밀어 두 발이 잠깐 뜨게 달려요.',10,45,30),it('armSwing','팔 힘차게 흔들기','이동 중','팔을 크게 앞뒤로 흔들어요.',.3,1.2,35),it('kneeRise','무릎 들어올리기','이동 중','무릎을 앞으로 높이 들어올려요.',.35,1,35)],
   pose:{s:{h:[57,22],s:[53,38],p:[46,76],a:[[62,52],[68,40]],b:[[38,54],[31,66]],l:[[64,88],[63,114]],m:[[40,104],[25,118]],g:0},f:{h:[50,22],sl:[40,38],sr:[60,38],pl:[44,76],pr:[56,76],el:[34,54],hl:[40,44],er:[66,56],hr:[64,68],kl:[44,94],fl:[44,118],kr:[57,108],fr:[57,132]}}},
  {id:'jump',n:'뛰기',en:'Jumping',rec:'f',d:'두 발로 동시에 차올라 두 발로 동시에 착지해요. 무릎을 굽혀 준비하고 팔을 힘차게 휘둘러요.',
-  tips:['옆에서 3~4m 떨어져 찍어요.','준비 자세부터 착지 후 멈출 때까지 담아요.'],
+  tips:['정면 3~4m 떨어져 찍어요.','준비 자세부터 착지 후 멈출 때까지 담아요.'],
   s:[it('prepKnee','도약 전 무릎 굽힘','준비','무릎을 충분히 굽혔다가 힘차게 펴요.',90,140,20),it('armUp','팔 앞·위로 휘두르기','도약','팔을 뒤에서 앞·위로 크게 휘둘러요.',.2,1.5,20),it('sync','두 발 함께 뜨기','공중','두 발을 모아 동시에 뛰고 동시에 내려요.',0,.15,20),it('height','점프 높이','공중','발끝으로 바닥을 힘껏 밀어 높이 떠올라요.',.2,1.5,20),it('landKnee','무릎 굽혀 착지','착지','내려올 때 무릎을 굽혀 충격을 줄여요.',90,150,20)],
   f:[it('prepKnee','도약 전 무릎 굽힘','준비','무릎을 충분히 굽혔다가 힘차게 펴요.',90,140,25),it('sync','두 발 함께 뜨기','공중','두 발을 모아 동시에 뛰고 동시에 내려요.',0,.15,25),it('height','점프 높이','공중','발끝으로 바닥을 힘껏 밀어 높이 떠올라요.',.2,1.5,25),it('landKnee','무릎 굽혀 착지','착지','내려올 때 무릎을 굽혀 충격을 줄여요.',90,150,25)],
   pose:{s:{h:[45,50],s:[47,64],p:[38,96],a:[[36,78],[26,88]],b:[[38,80],[28,90]],l:[[54,114],[47,140]],m:[[52,116],[44,140]],g:1},f:{h:[50,50],sl:[40,64],sr:[60,64],pl:[43,96],pr:[57,96],el:[34,80],hl:[31,92],er:[66,80],hr:[69,92],kl:[38,116],fl:[42,140],kr:[62,116],fr:[58,140]}}},
  {id:'hop',n:'한발뛰기',en:'Hopping',rec:'f',d:'한 발로 뛰어올라 같은 발로 착지하며 연속으로 이동해요. 든 다리는 굽혀 리듬을 만들어요.',
-  tips:['옆에서 찍고, 3번 이상 연속으로 뛰어요.','든 발이 땅에 닿지 않게 해요.'],
+  tips:['정면에서 찍고, 3번 이상 연속으로 뛰어요.','든 발이 땅에 닿지 않게 해요.'],
   s:[it('oneFoot','한 발로만 뛰기','이동 중','든 발은 끝까지 땅에 닿지 않게 해요.',85,100,30),it('hops','연속 뛰기','이동 중','멈추지 않고 3번 이상 이어서 뛰어요.',3,30,25),it('freeKnee','든 다리 굽히기','이동 중','든 다리 무릎을 굽혀 뒤나 앞으로 들어요.',60,120,25),it('armSwing','팔로 리듬 맞추기','이동 중','팔을 위아래로 흔들어 힘을 보태요.',.1,1,20)],
   f:[it('oneFoot','한 발로만 뛰기','이동 중','든 발은 끝까지 땅에 닿지 않게 해요.',85,100,35),it('hops','연속 뛰기','이동 중','멈추지 않고 3번 이상 이어서 뛰어요.',3,30,35),it('armSwing','팔로 리듬 맞추기','이동 중','팔을 위아래로 흔들어 힘을 보태요.',.1,1,30)],
   pose:{s:{h:[50,20],s:[50,36],p:[50,74],a:[[58,52],[63,40]],b:[[42,54],[37,66]],l:[[52,104],[50,130]],m:[[46,100],[33,92]],g:0},f:{h:[50,20],sl:[40,36],sr:[60,36],pl:[44,74],pr:[56,74],el:[32,52],hl:[30,40],er:[68,52],hr:[70,40],kl:[44,104],fl:[44,132],kr:[58,100],fr:[58,112]}}},
  {id:'leap',n:'도약하기',en:'Leaping',rec:'f',d:'한 발로 힘차게 차고 공중에서 다리를 앞뒤로 크게 벌린 뒤 반대 발로 착지해요.',
-  tips:['옆에서 찍고 2~3걸음 도움닫기 후 뛰어요.','공중 동작이 화면 가운데 오게 해요.'],
+  tips:['정면 5m 이상 떨어져 카메라 쪽으로 2~3걸음 도움닫기 후 뛰어요.','공중 동작이 화면 가운데 오게 해요.'],
   s:[it('split','다리 앞뒤로 크게 벌리기','공중','공중에서 앞다리와 뒷다리를 쭉 벌려요.',1.2,3,30),it('height','공중에 오래 머물기','공중','도약 발로 바닥을 세게 차 높이 떠요.',.25,1.5,25),it('leadKnee','앞다리 쭉 뻗기','공중','앞다리를 무릎까지 쭉 펴서 내밀어요.',150,180,25),it('opp','팔 반대로 뻗기','공중','앞다리와 반대쪽 팔을 앞으로 뻗어 균형을 잡아요.',.2,1,20)],
   f:[it('height','공중에 오래 머물기','공중','도약 발로 바닥을 세게 차 높이 떠요.',.25,1.5,35),it('fly','힘찬 도약','공중','두 발이 모두 떠 있는 순간을 길게 만들어요.',10,50,30),it('armSwing','팔 크게 뻗기','공중','팔을 크게 뻗어 균형을 잡아요.',.2,1.2,35)],
   pose:{s:{h:[52,24],s:[52,40],p:[50,76],a:[[62,50],[74,44]],b:[[40,52],[28,48]],l:[[66,88],[84,100]],m:[[36,92],[17,104]],g:0}}},
  {id:'skip',n:'스킵',en:'Skipping',rec:'f',d:'한 발로 스텝 후 같은 발로 가볍게 홉, 발을 바꿔 반복해요. "스텝-홉" 리듬을 지켜요.',
-  tips:['옆에서 찍고 4번 이상 이어서 스킵해요.','팔도 다리와 엇갈려 흔들어요.'],
+  tips:['정면에서 찍고 카메라 쪽으로 4번 이상 이어서 스킵해요.','팔도 다리와 엇갈려 흔들어요.'],
   s:[it('hops','스텝-홉 리듬','이동 중','“스텝-홉”을 끊기지 않게 4번 이상 이어가요.',4,30,25),it('alt','발 번갈아 바꾸기','이동 중','홉을 한 다음엔 반대 발로 스텝해요.',70,100,25),it('thigh','무릎 들어올리기','이동 중','든 무릎을 앞으로 높이 올려요.',45,90,25),it('opp','팔다리 엇갈림','이동 중','올린 무릎과 반대쪽 팔이 앞으로 나와요.',.2,1,25)],
   f:[it('hops','스텝-홉 리듬','이동 중','“스텝-홉”을 끊기지 않게 4번 이상 이어가요.',4,30,35),it('alt','발 번갈아 바꾸기','이동 중','홉을 한 다음엔 반대 발로 스텝해요.',70,100,35),it('kneeRise','무릎 들어올리기','이동 중','든 무릎을 앞으로 높이 올려요.',.35,1,30)],
   pose:{s:{h:[52,22],s:[52,38],p:[50,76],a:[[44,56],[38,68]],b:[[60,54],[67,44]],l:[[64,82],[62,106]],m:[[50,108],[48,136]],g:1},f:{h:[50,22],sl:[40,38],sr:[60,38],pl:[44,76],pr:[56,76],el:[34,52],hl:[36,40],er:[66,56],hr:[66,72],kl:[44,106],fl:[44,136],kr:[58,88],fr:[58,108]}}},
  {id:'gallop',n:'갤럽',en:'Galloping',rec:'f',d:'앞발이 계속 앞에 있고 뒷발이 앞발을 따라붙으며, 말이 달리듯 짧게 떠오르며 이동해요.',
-  tips:['옆에서 찍고 화면을 가로질러 4번 이상 갤럽해요.','앞발을 바꾸지 말고 한쪽으로 계속해요.'],
+  tips:['정면에서 찍고 카메라 쪽으로 4번 이상 갤럽해요.','앞발을 바꾸지 말고 한쪽으로 계속해요.'],
   s:[it('lead','같은 발이 계속 앞에','이동 중','앞발을 바꾸지 말고 한쪽 발로 이끌어요.',85,100,30),it('close','뒷발이 앞발 따라붙기','이동 중','뒷발을 앞발 뒤꿈치 가까이 붙여요.',0,.3,25),it('fly','짧게 떠오르기','이동 중','뒷발이 붙는 순간 두 발이 살짝 떠요.',5,40,20),it('disp','앞으로 이동하기','이동 중','제자리에 머물지 말고 앞으로 나아가요.',1.5,30,25)],
   f:[it('fly','짧게 떠오르기','이동 중','뒷발이 붙는 순간 두 발이 살짝 떠요.',5,40,35),it('hops','리듬 있게 이어가기','이동 중','“따-닥” 리듬으로 3번 이상 이어가요.',3,30,35),it('lean','몸 좌우로 기울지 않기','이동 중','어깨가 한쪽으로 기울지 않게 해요.',0,10,30)],
   pose:{s:{h:[50,22],s:[50,38],p:[50,76],a:[[58,56],[65,50]],b:[[44,56],[40,68]],l:[[62,104],[71,132]],m:[[44,104],[47,132]],g:0}}},
@@ -653,12 +661,12 @@ const MOVES=[
   s:[it('fly','짧게 떠오르기','이동 중','발을 모을 때 두 발이 살짝 떠요.',5,40,50),it('knee','무릎 살짝 굽히기','이동 중','무릎을 살짝 굽혀 가볍게 움직여요.',140,170,50)],
   pose:{f:{h:[50,24],sl:[40,40],sr:[60,40],pl:[44,78],pr:[56,78],el:[29,46],hl:[17,47],er:[71,46],hr:[83,47],kl:[42,106],fl:[39,130],kr:[58,106],fr:[61,130]},s:{h:[50,24],s:[50,40],p:[49,78],a:[[52,58],[54,74]],b:[[47,58],[48,74]],l:[[53,106],[51,130]],m:[[51,106],[49,130]],g:0}}},
  {id:'roll',n:'구르기',en:'Rolling',rec:'f',d:'몸을 공처럼 둥글게 말고 머리를 숙여 앞으로 굴러, 쪼그려 앉은 자세에서 일어나요.',
-  tips:['매트를 깔고 옆에서 찍어요.','시작 자세부터 일어설 때까지 담아요.','안전을 위해 선생님이 지켜볼 때만 해요.'],
+  tips:['매트를 깔고 머리 쪽 정면에서 찍어요.','시작 자세부터 일어설 때까지 담아요.','안전을 위해 선생님이 지켜볼 때만 해요.'],
   s:[it('tuck','몸 둥글게 말기','회전','턱을 당기고 무릎을 가슴 쪽으로 모아요.',0,.7,25),it('sweep','끝까지 굴러 돌기','회전','멈추지 말고 한 바퀴를 다 돌아요.',300,420,25),it('invert','엉덩이가 머리 위로 넘어가기','회전','뒤통수-등 순서로 닿으며 엉덩이를 넘겨요.',.3,2,25),it('finish','일어서며 마무리','마무리','다 구른 뒤 손 짚지 않고 바르게 일어서요.',0,25,25)],
   f:[it('tuck','몸 둥글게 말기','회전','턱을 당기고 무릎을 가슴 쪽으로 모아요.',0,.7,50),it('finish','일어서며 마무리','마무리','다 구른 뒤 바르게 일어서요.',0,25,50)],
   pose:{s:{h:[44,126],s:[44,112],p:[62,96],a:[[38,126],[48,139]],b:[[36,124],[44,138]],l:[[50,82],[36,92]],m:[[54,84],[39,96]],g:1}}},
  {id:'crawl',n:'기기',en:'Crawling',rec:'f',d:'손과 무릎(또는 발)으로 바닥을 짚고, 팔과 다리를 엇갈려 움직이며 앞으로 기어가요.',
-  tips:['매트 위에서 옆으로 찍어요.','카메라를 낮게(무릎 높이) 두면 더 정확해요.'],
+  tips:['매트 위에서 카메라 쪽으로 기어 와요.','카메라를 낮게(무릎 높이) 두면 더 정확해요.'],
   s:[it('hands','손으로 바닥 짚기','이동 중','손바닥을 어깨 아래에 두고 바닥을 짚어요.',80,100,25),it('flat','몸통 수평 유지','이동 중','등을 평평하게 만들어 탁자처럼 유지해요.',60,110,25),it('oppK','팔다리 엇갈려 움직이기','이동 중','오른손이 나갈 때 왼쪽 무릎이 함께 나와요.',.3,1,25),it('disp','앞으로 나아가기','이동 중','멈추지 말고 몸통 길이 이상 앞으로 가요.',1,30,25)],
   f:[it('hands','손으로 바닥 짚기','이동 중','손바닥을 어깨 아래에 두고 바닥을 짚어요.',80,100,50),it('lean','몸 좌우로 기울지 않기','이동 중','몸이 한쪽으로 쏠리지 않게 기어가요.',0,15,50)],
   pose:{s:{h:[80,82],s:[70,92],p:[34,92],a:[[72,116],[74,140]],b:[[66,116],[64,140]],l:[[38,140],[14,140]],m:[[30,138],[8,138]],g:1}}}
@@ -672,6 +680,17 @@ let frames=null,C=null,cur=null,vidURL=null,dur=0,dl=null,refTarget=null;
 const saveS=()=>store.set('fms-set',S),saveR=()=>store.set('fms-recs',recs),saveL=()=>store.set('fms-lv',levels);
 const saveRefs=()=>{try{localStorage.setItem('fms-refs',JSON.stringify(refsLocal))}catch(e){toast('기기 저장 공간이 부족해서 시범을 저장하지 못했어요.')}};
 const getRef=id=>refsLocal[id]||refsFile[id]||null;
+const idb={p:null,open(){return this.p||(this.p=new Promise((ok,no)=>{try{const r=indexedDB.open('fms',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
+ async run(mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('clips',mode),q=fn(t.objectStore('clips'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
+ get(k){return this.run('readonly',s=>s.get(k)).catch(()=>null)},put(k,v){return this.run('readwrite',s=>s.put(v,k))},del(k){return this.run('readwrite',s=>s.delete(k)).catch(()=>{})}};
+const clipURL={},clipLocal={};
+async function getClip(id){
+ if(id in clipURL)return clipURL[id];
+ let u=null;const b=await idb.get(id);if(b&&b.size){u=URL.createObjectURL(b);clipLocal[id]=b}
+ if(!u)for(const ext of['mp4','webm','mov']){try{const r=await fetch(`videos/${id}.${ext}`,{method:'HEAD',cache:'no-cache'});if(r.ok&&!/text\/html/.test(r.headers.get('content-type')||'')){u=`videos/${id}.${ext}`;break}}catch(e){}}
+ return clipURL[id]=u;
+}
+const clipExt=b=>/mp4/.test(b.type)?'mp4':'webm';
 
 /* levels */
 const LV=[{n:'기초',c:'#0ea5c6',w:1,tol:1.4,ref:50},{n:'발전',c:'#2457f5',w:0,tol:1,ref:40},{n:'심화',c:'#ff5a4e',w:-1,tol:.6,ref:30}];
@@ -707,7 +726,10 @@ function renderRef(){
  const vt=view==='s'?'측면':'정면';
  $('#refChip').innerHTML=`<svg class="i" style="width:15px;height:15px"><use href="#i-book"/></svg>${R&&view==='f'?'선생님 시범 · 정면 비교':'기준 자세 · '+vt+' 촬영'} · ${LV[lv].n} 단계 기준`;
  const P=move.pose;
- if(R){$('#figs').innerHTML=`<div class="refplay"><canvas id="refPlay"></canvas><span>선생님 시범 (반복 재생)</span></div>`;startRefAnim(R)}
+ $('.refgrid').classList.toggle('hasref',!!R);
+ if(R){$('#figs').innerHTML=`<div class="refplay" id="refBox"><canvas id="refPlay"></canvas><span>선생님 시범</span></div>`;startRefAnim(R,null);const id=move.id;
+  getClip(id).then(u=>{const box=$('#refBox');if(!u||!box||move.id!==id)return;const v=document.createElement('video');v.src=u;v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;v.onloadedmetadata=()=>{const ar=v.videoWidth/v.videoHeight;if(ar)box.style.aspectRatio=Math.max(.56,Math.min(1.78,ar))};box.prepend(v);v.play().catch(()=>{});
+   box.querySelector('span').textContent='선생님 시범 영상';const tg=document.createElement('button');tg.className='tg';tg.textContent='흰 선 끄기';tg.onclick=()=>{refLines=!refLines;tg.textContent=refLines?'흰 선 끄기':'흰 선 켜기'};box.append(tg);startRefAnim(R,v)})}
  else{stopRefAnim();$('#figs').innerHTML=['s','f'].filter(k=>P[k]&&move[k]).map(k=>`<div class="fig2 ${k===view?'on':''}"><p>${k==='s'?'측면':'정면'} 기준 자세 ${k===view?'<i>채점 기준</i>':''}</p>${fig(P[k],k==='f')}</div>`).join('')}
  $('#refTable tbody').innerHTML=items(move,view).map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(x.ph)}</small></td><td>${esc(x.tip)}</td><td class="num"><b>${fmtR(x,lv)}</b></td><td class="num">${x.pts}</td></tr>`).join('');
  $('#tipList').innerHTML=move.tips.concat(['카메라를 학생 정면에 고정하고 전신이 나오게 찍어요.','한 사람만 보이게, 밝은 곳에서 찍어요.','3~8초 길이를 권장해요.']).map(t=>`<li>${esc(t)}</li>`).join('');
@@ -745,7 +767,19 @@ function drawGhostFit(cvs,R,t,alpha){
  const f=R.fr[refIdx(R,t)],pts=[];for(let k=0;k<13;k++)pts.push([W/2+(f[0]+f[2+2*k]-cx)*s,H/2+(f[1]+f[3+2*k]-cy)*s]);
  g.globalAlpha=alpha||1;drawSkel(g,pts,s,'#fff',Math.max(3,s*.06),true);
 }
-function startRefAnim(R){stopRefAnim();const t0=performance.now(),run=()=>{const c=$('#refPlay');if(!c){refAnim=null;return}const t=((performance.now()-t0)/1000)%(R.dur+.8);drawGhostFit(c,R,Math.min(t,R.dur));refAnim=requestAnimationFrame(run)};refAnim=requestAnimationFrame(run)}
+let refLines=true;
+function drawGhostOnVideo(cvs,R,v){
+ const r=cvs.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;const cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(cvs.width!==cw||cvs.height!==ch){cvs.width=cw;cvs.height=ch}
+ const g=cvs.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
+ if(!refLines||!R.pos||!v.videoWidth)return;const t=v.currentTime-(R.off||0);if(t<-.05||t>R.dur+.1)return;
+ const sc=Math.min(r.width/v.videoWidth,r.height/v.videoHeight),ox=(r.width-v.videoWidth*sc)/2,oy=(r.height-v.videoHeight*sc)/2;
+ const f=R.fr[refIdx(R,t)],vw=v.videoWidth,vh=v.videoHeight,s=R.pos[2]*vh*sc,hx=ox+R.pos[0]*vw*sc,hy=oy+R.pos[1]*vh*sc,pts=[];
+ for(let k=0;k<13;k++)pts.push([hx+(f[0]+f[2+2*k])*s,hy+(f[1]+f[3+2*k])*s]);drawSkel(g,pts,s,'#fff',Math.max(2.5,s*.05),true);
+}
+function startRefAnim(R,v){stopRefAnim();const t0=performance.now(),run=()=>{const c=$('#refPlay');if(!c){refAnim=null;return}
+ if(v){if(R.pos)drawGhostOnVideo(c,R,v);else{const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height)}}
+ else{const t=((performance.now()-t0)/1000)%(R.dur+.8);drawGhostFit(c,R,Math.min(t,R.dur))}
+ refAnim=requestAnimationFrame(run)};refAnim=requestAnimationFrame(run)}
 function stopRefAnim(){if(refAnim)cancelAnimationFrame(refAnim);refAnim=null}
 
 /* ---------- mode & student ---------- */
@@ -845,7 +879,7 @@ function loadVideo(f){
 
 /* ---------- camera ---------- */
 let camStream=null,camFacing='environment',camRecd=null,camChunks=[],camT0=0,camTick=null,camCdT=null,camG=null,camLoop=0;
-function camStop(){clearInterval(camTick);clearTimeout(camCdT);camCdT=null;cancelAnimationFrame(camLoop);camLoop=0;if(camRecd&&camRecd.state!=='inactive'){camRecd.onstop=null;camRecd.stop()}camRecd=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#camRec').classList.add('hidden');$('#camCd').textContent='';$('#bCamRec .t').textContent='● 녹화 시작'}
+function camStop(){try{$('#camPip').pause()}catch(e){}clearInterval(camTick);clearTimeout(camCdT);camCdT=null;cancelAnimationFrame(camLoop);camLoop=0;if(camRecd&&camRecd.state!=='inactive'){camRecd.onstop=null;camRecd.stop()}camRecd=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#camRec').classList.add('hidden');$('#camCd').textContent='';$('#bCamRec .t').textContent='● 녹화 시작'}
 async function camStart(){
  if(camStream)camStream.getTracks().forEach(t=>t.stop());
  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:1280},height:{ideal:720}},audio:false});
@@ -866,6 +900,8 @@ async function openCamera(facing,fallback){
   camG=!refTarget&&view==='f'?getRef(move.id):null;
   $('#camGuide').classList.toggle('hidden',!!camG);$('#camTip').classList.toggle('hidden',!camG);
   $('#hCam').textContent=refTarget?'시범 촬영 · '+mvName(refTarget):camG?'시범 따라 하기 · '+move.n:'촬영하기';
+  const pip=$('#camPip');pip.classList.add('hidden');pip.removeAttribute('src');
+  if(camG)getClip(move.id).then(u=>{if(u&&camStream){pip.src=u;pip.loop=false;pip.classList.remove('hidden');pip.currentTime=0;pip.pause()}});
   openD('#dCam');cancelAnimationFrame(camLoop);camLoop=requestAnimationFrame(ghostLoop);
  }catch(err){
   camStop();
@@ -892,7 +928,7 @@ function begin(){
  camRecd.onstop=()=>{const type=camRecd?camRecd.mimeType||mt||'video/webm':'video/webm';const blob=new Blob(camChunks,{type});camRecd=null;camStop();closeD();
   if(!blob.size){toast('녹화된 영상이 없어요. 다시 찍어 주세요.');return}
   loadVideo(new File([blob],'촬영_'+Date.now()+(type.includes('mp4')?'.mp4':'.webm'),{type}));toast('촬영한 영상을 불러왔어요. 동작 구간을 맞추고 분석해요.')};
- camRecd.start(250);camT0=performance.now();$('#camRec').classList.remove('hidden');$('#bCamRec .t').textContent='■ 녹화 멈추기';
+ camRecd.start(250);camT0=performance.now();{const pip=$('#camPip');if(pip.src&&!pip.classList.contains('hidden')){pip.currentTime=Math.max(0,camG&&camG.off||0);pip.play().catch(()=>{})}}$('#camRec').classList.remove('hidden');$('#bCamRec .t').textContent='■ 녹화 멈추기';
  const lim=camG?Math.min(20,camG.dur+1.5):15;
  camTick=setInterval(()=>{const s=(performance.now()-camT0)/1000;$('#camRec').textContent='● REC '+s.toFixed(1)+'초';if(s>=lim&&camRecd&&camRecd.state==='recording')camRecd.stop()},100);
 }
@@ -956,8 +992,22 @@ function context(fr){
 /* ---------- teacher reference ---------- */
 const r3=v=>Math.round(v*1000)/1000;
 function seqOf(F,T){const h0=F[0].hp;return F.map(f=>{const a=[r3((f.hp.x-h0.x)/T),r3((f.hp.y-h0.y)/T)];for(const i of J)a.push(r3((f.L[i].x-f.hp.x)/T),r3((f.L[i].y-f.hp.y)/T));return a})}
+async function recordClip(a,b){
+ if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&vid.videoWidth))return null;
+ const W0=vid.videoWidth,H0=vid.videoHeight,k=Math.min(1,640/Math.max(W0,H0)),w=Math.round(W0*k/2)*2,h=Math.round(H0*k/2)*2;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),st=c.captureStream(30);
+ const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+ let rec;try{rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:1200000},mt?{mimeType:mt}:{}))}catch(e){return null}
+ const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(ok=>rec.onstop=ok);
+ await seek(a);g.drawImage(vid,0,0,w,h);rec.start(200);
+ const fin=()=>{if(rec.state==='recording'){vid.pause();rec.stop()}};
+ const draw=()=>{if(rec.state!=='recording')return;g.drawImage(vid,0,0,w,h);if(vid.currentTime>=b||vid.ended){fin();return}requestAnimationFrame(draw)};
+ try{await vid.play()}catch(e){fin();await done;return null}
+ requestAnimationFrame(draw);const to=setTimeout(fin,(b-a+3)*1000);await done;clearTimeout(to);
+ const blob=new Blob(chunks,{type:(rec.mimeType||mt||'video/webm').split(';')[0]});return blob.size>2000?blob:null;
+}
 async function makeRef(id){
- const F=C.F,T=C.T,fr=seqOf(F,T),t0=F[0].t;
+ const F=C.F,T=C.T,fr=seqOf(F,T),t0=F[0].t,a=+$('#tA').value,b=+$('#tB').value;
  let k=0,best=-1;F.forEach((f,i)=>{let s=0;for(const j of[13,14,15,16,25,26,27,28])s+=dist(f.L[j],f.hp);if(s>best){best=s;k=i}});
  await seek(F[k].t);
  let icon='';
@@ -969,7 +1019,10 @@ async function makeRef(id){
   drawSkel(g,J.map(i=>[(f.L[i].x-ox)*sc,(f.L[i].y-oy)*sc]),T*sc,'#fff',2.4,true);
   icon=c.toDataURL('image/jpeg',.72);
  }catch(e){icon=''}
- refsLocal[id]={v:1,move:id,date:today(),dur:r3(F[F.length-1].t-t0),t:F.map(f=>r3(f.t-t0)),fr,icon};
+ busy(true,'시범 영상 저장 중…','학생들이 볼 수 있게 짧은 영상으로 만들고 있어요',60);
+ let clip=null;try{clip=await recordClip(a,b)}catch(e){clip=null}busy(false);
+ if(clip){try{await idb.put(id,clip)}catch(e){}if(clipURL[id]&&clipURL[id].startsWith('blob:'))URL.revokeObjectURL(clipURL[id]);clipURL[id]=URL.createObjectURL(clip);clipLocal[id]=clip}
+ refsLocal[id]={v:1,move:id,date:today(),dur:r3(F[F.length-1].t-t0),t:F.map(f=>r3(f.t-t0)),fr,icon,off:clip?r3(t0-a):0,pos:[r3(F[0].hp.x/vid.videoWidth),r3(F[0].hp.y/vid.videoHeight),r3(T/vid.videoHeight)]};
  saveRefs();const nm=mvName(id);refTarget=null;$('#refBan').classList.add('hidden');showTrim();
  if(move.id!==id)move=MOVES.find(m=>m.id===id)||move;view='f';
  renderMoves();renderRef();renderRefList();setStep(1);
@@ -978,18 +1031,19 @@ async function makeRef(id){
 function startRefFor(id){refTarget=id;move=MOVES.find(m=>m.id===id)||move;view='f';renderMoves();renderRef();$('#refBan').classList.remove('hidden');$('#refBanT').textContent=`시범 영상 등록 중 · ${mvName(id)} (정면)`;showTrim()}
 $('#bRefCancel').onclick=()=>{refTarget=null;$('#refBan').classList.add('hidden');showTrim();$('#vidTitle').textContent='내 영상 · '+move.n;toast('시범 등록을 취소했어요.')};
 function renderRefList(){
- $('#refList').innerHTML=MOVES.map(m=>{const R=getRef(m.id),loc=!!refsLocal[m.id];return`<div class="rrow"><div class="ic">${R&&R.icon&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(R.icon)?`<img src="${R.icon}" alt="">`:fig(m.pose.f||m.pose.s,!!m.pose.f,true)}</div><div><b>${esc(m.n)}</b><small>${R?`등록됨 · ${Number(R.dur).toFixed(1)}초 · ${esc(R.date||'')}${loc?'':' · 파일'}`:'아직 없음'}</small></div><div class="acts"><button class="btn small" data-up="${m.id}"><svg class="i"><use href="#i-up"/></svg>${R?'바꾸기':'올리기'}</button>${loc?`<button class="x" data-rdel="${m.id}" aria-label="${esc(m.n)} 시범 지우기"><svg class="i" style="width:18px;height:18px"><use href="#i-trash"/></svg></button>`:''}</div></div>`}).join('');
+ $('#refList').innerHTML=MOVES.map(m=>{const R=getRef(m.id),loc=!!refsLocal[m.id];return`<div class="rrow"><div class="ic">${R&&R.icon&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(R.icon)?`<img src="${R.icon}" alt="">`:fig(m.pose.f||m.pose.s,!!m.pose.f,true)}</div><div><b>${esc(m.n)}</b><small>${R?`등록됨 · ${Number(R.dur).toFixed(1)}초 · ${esc(R.date||'')}${loc?'':' · 파일'}`:'아직 없음'}</small></div><div class="acts">${clipLocal[m.id]?`<button class="btn small" data-clip="${m.id}"><svg class="i"><use href="#i-down"/></svg>영상 받기</button>`:''}<button class="btn small" data-up="${m.id}"><svg class="i"><use href="#i-up"/></svg>${R?'바꾸기':'올리기'}</button>${loc?`<button class="x" data-rdel="${m.id}" aria-label="${esc(m.n)} 시범 지우기"><svg class="i" style="width:18px;height:18px"><use href="#i-trash"/></svg></button>`:''}</div></div>`}).join('');
 }
 let refPick=null;
-$('#refList').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-rdel]');
+$('#refList').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-rdel]'),cl=e.target.closest('[data-clip]');
+ if(cl){const b=clipLocal[cl.dataset.clip];if(b)saveFile(`${cl.dataset.clip}.${clipExt(b)}`,b,b.type);return}
  if(u){refPick=u.dataset.up;$('#fRefVid').click()}
- if(d){if(d.dataset.sure){delete refsLocal[d.dataset.rdel];saveRefs();renderRefList();renderMoves();renderRef();toast('시범을 지웠어요.')}else{d.dataset.sure=1;d.style.color='var(--bad)';toast('한 번 더 누르면 지워요.');setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.style.color=''}},3000)}}});
+ if(d){if(d.dataset.sure){idb.del(d.dataset.rdel);delete clipLocal[d.dataset.rdel];delete clipURL[d.dataset.rdel];delete refsLocal[d.dataset.rdel];saveRefs();renderRefList();renderMoves();renderRef();toast('시범을 지웠어요.')}else{d.dataset.sure=1;d.style.color='var(--bad)';toast('한 번 더 누르면 지워요.');setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.style.color=''}},3000)}}});
 $('#fRefVid').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!refPick)return;startRefFor(refPick);closeD();loadVideo(f);toast('시범 동작 구간을 맞추고 ‘시범으로 등록하기’를 눌러요.')};
-$('#bRef').onclick=()=>{renderRefList();openD('#dRef')};
+$('#bRef').onclick=async()=>{for(const m of MOVES)if(getRef(m.id))await getClip(m.id);renderRefList();openD('#dRef')};
 $('#bMakeRef').onclick=async()=>{if(!C)return;const id=move.id;refTarget=id;await makeRef(id)};
 $('#bRefExp').onclick=()=>{const all=Object.assign({},refsFile,refsLocal);const n=Object.keys(all).length;if(!n){toast('내보낼 시범이 없어요.');return}const out={};for(const[k,v]of Object.entries(all)){const{_box,...rest}=v;out[k]=rest}saveFile('refs.json',JSON.stringify(out),'application/json')};
 const validRef=r=>r&&Array.isArray(r.fr)&&Array.isArray(r.t)&&r.fr.length>3&&r.fr.length===r.t.length&&r.fr.every(a=>Array.isArray(a)&&a.length===28&&a.every(Number.isFinite))&&Number.isFinite(+r.dur);
-const cleanRefs=d=>{const o={};if(d&&typeof d==='object')for(const m of MOVES)if(validRef(d[m.id]))o[m.id]={v:1,move:m.id,date:String(d[m.id].date||'').slice(0,10),dur:+d[m.id].dur,t:d[m.id].t,fr:d[m.id].fr,icon:typeof d[m.id].icon==='string'?d[m.id].icon:''};return o};
+const cleanRefs=d=>{const o={};if(d&&typeof d==='object')for(const m of MOVES)if(validRef(d[m.id]))o[m.id]={v:1,move:m.id,date:String(d[m.id].date||'').slice(0,10),dur:+d[m.id].dur,t:d[m.id].t,fr:d[m.id].fr,icon:typeof d[m.id].icon==='string'?d[m.id].icon:'',off:Number.isFinite(+d[m.id].off)?+d[m.id].off:0,pos:Array.isArray(d[m.id].pos)&&d[m.id].pos.length===3&&d[m.id].pos.every(Number.isFinite)?d[m.id].pos:null};return o};
 $('#fRefImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=cleanRefs(JSON.parse(await f.text()));const n=Object.keys(o).length;if(!n)throw 0;Object.assign(refsLocal,o);saveRefs();renderRefList();renderMoves();renderRef();toast(`시범 ${n}개를 불러왔어요.`)}catch(err){toast('시범 파일을 읽지 못했어요.')}};
 
 /* ---------- compare with teacher (DTW) ---------- */
@@ -1224,7 +1278,7 @@ function plainDownload(name,data,type){const a=document.createElement('a');a.hre
 async function saveFile(name,data,type){
  if(dl){try{await dl.save({filename:name,data:new Blob([data],{type})});toast('파일을 저장했어요.');return}catch(e){if(e&&/cancel|declin|abort/i.test(String(e.code||e.message||e)))return}}
  if(!(window.claude&&window.claude.use)){try{plainDownload(name,data,type);toast('파일을 저장했어요.');return}catch(e){}}
- try{await navigator.clipboard.writeText(typeof data==='string'?data:'');toast('파일 저장이 안 되는 화면이라 내용을 복사했어요. 메모장에 붙여 넣어 저장하세요.')}catch(e){toast('이 화면에서는 파일을 저장할 수 없어요.')}
+ if(typeof data!=='string'){toast('이 화면에서는 파일을 저장할 수 없어요.');return}try{await navigator.clipboard.writeText(data);toast('파일 저장이 안 되는 화면이라 내용을 복사했어요. 메모장에 붙여 넣어 저장하세요.')}catch(e){toast('이 화면에서는 파일을 저장할 수 없어요.')}
 }
 const csvQ=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 $('#bCsv').onclick=()=>{const L=shown();if(!L.length){toast('받을 기록이 없어요.');return}
