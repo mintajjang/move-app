@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:light-dark(#eef1ff,#0d1330);min-height:100%;scroll-padding-top:130px}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);pointer-events:none}
-body{margin:0;color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body{margin:0;color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(min-width:901px){body{padding-bottom:40px}}
 h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em;font-weight:800}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -439,22 +439,27 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 24px;font-size:12p
 <footer>자세 인식: MediaPipe Pose (Google, Apache-2.0). 결과는 선생님의 최종 판단을 돕는 참고 자료예요.</footer>
 
 <style>
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:16;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.82),rgba(14,20,46,.85));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:16;padding:6px max(10px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.82),rgba(14,20,46,.85));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
 @media(min-width:901px){.tabbar{display:none}}
-.tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:48px;padding:4px 0}
-.tabbar button .i{width:22px;height:22px}
-.tabbar button.on{color:var(--p)}
-.tabbar .fab{position:relative;top:-14px}
-.tabbar .fab span{width:60px;height:60px;border-radius:20px;background:var(--gh);display:grid;place-items:center;box-shadow:0 10px 24px rgba(255,90,78,.4);border:4px solid light-dark(#fff,#0e142e)}
-.tabbar .fab .i{color:#fff;width:26px;height:26px}
-.tabbar .fab{color:var(--ink)}
+.tabbar button{border:0;background:none;display:grid;place-items:center;min-height:56px;padding:4px 0;position:relative}
+.tabbar button span{width:54px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;opacity:.5;transition:opacity .15s,transform .15s;box-shadow:0 4px 12px rgba(15,23,42,.12)}
+.tabbar button .i{width:24px;height:24px;stroke-width:2.2}
+.tabbar button.on span,.tabbar .fab span{opacity:1}
+.tabbar button.on span{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,23,42,.22)}
+.tabbar button.on::after{content:"";position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.tabbar button:active span{transform:scale(.94)}
+.tabbar .t1 span{background:linear-gradient(135deg,#2457f5,#14b0e6)}
+.tabbar .t2 span{background:linear-gradient(135deg,#0d9488,#34d399)}
+.tabbar .fab span{background:linear-gradient(135deg,#ff5a4e,#ff9b3d);box-shadow:0 6px 16px rgba(255,90,78,.35)}
+.tabbar .t4 span{background:linear-gradient(135deg,#6d4aff,#a78bfa)}
+.tabbar .t5 span{background:linear-gradient(135deg,#1e293b,#64748b)}
 </style>
 <nav class="tabbar" id="tabbar" aria-label="화면 이동">
-  <button data-go="secMove" class="on"><svg class="i"><use href="#i-run"/></svg>동작</button>
-  <button data-go="refCard"><svg class="i"><use href="#i-book"/></svg>기준</button>
-  <button class="fab" id="tabCam" aria-label="촬영하기"><span><svg class="i"><use href="#i-cam"/></svg></span>촬영</button>
-  <button data-go="resCard"><svg class="i"><use href="#i-chart"/></svg>결과</button>
-  <button data-go="recSec"><svg class="i"><use href="#i-list"/></svg>기록</button>
+  <button data-go="secMove" class="t1 on" aria-label="동작"><span><svg class="i"><use href="#i-run"/></svg></span></button>
+  <button data-go="refCard" class="t2" aria-label="기준"><span><svg class="i"><use href="#i-book"/></svg></span></button>
+  <button class="fab" id="tabCam" aria-label="촬영하기"><span><svg class="i"><use href="#i-cam"/></svg></span></button>
+  <button data-go="resCard" class="t4" aria-label="결과"><span><svg class="i"><use href="#i-chart"/></svg></span></button>
+  <button data-go="recSec" class="t5" aria-label="기록"><span><svg class="i"><use href="#i-list"/></svg></span></button>
 </nav>
 
 <style>
