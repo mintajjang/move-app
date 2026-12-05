@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2457f5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>움직임 기술 동작분석</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: 체육 선생님 손에 쥐어지는 깔끔한 모바일 앱
+   IDEA: 새벽 운동장 하늘 — 파랑에서 살구빛으로 번지는 그라데이션 위에 유리 카드
+   PICTURE: 동작마다 작은 막대인형 아이콘, 기준 자세 그림, 분석 후엔 관절 뼈대가 겹친 내 영상
+   COLOUR and TYPE: 블루→시안 주버튼, 코랄→오렌지 촬영 버튼, 유리 흰 카드 / Pretendard
+   LAYOUT: 모바일은 한 줄 + 하단 탭바(가운데 촬영 버튼), 넓은 화면은 왼쪽 패널 + 오른쪽 무대 */
+:root{color-scheme:light dark;
+ --ink:light-dark(#0f172a,#eaf0ff);--mut:light-dark(#62708a,#9aa8c8);--line:light-dark(rgba(15,23,42,.08),rgba(255,255,255,.09));
+ --card:light-dark(rgba(255,255,255,.82),rgba(20,28,58,.72));--solid:light-dark(#fff,#151d3d);--soft:light-dark(#eef3ff,#1c2650);
+ --p:light-dark(#2457f5,#5b8cff);--p2:light-dark(#14b0e6,#36c6f4);--hot:#ff5a4e;--hot2:#ff9b3d;
+ --ok:light-dark(#0e9f6e,#34d399);--mid:light-dark(#d08700,#fbbf24);--bad:light-dark(#e5484d,#ff7b7f);
+ --bg:linear-gradient(165deg,#e6eeff 0%,#f3f1ff 40%,#fff1e8 100%);--figon:linear-gradient(180deg,#eef4ff,#fff);
+ --sh:light-dark(0 10px 30px rgba(36,70,160,.10),0 10px 30px rgba(0,0,0,.35));--gp:linear-gradient(135deg,var(--p),var(--p2));--gh:linear-gradient(135deg,var(--hot),var(--hot2))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:linear-gradient(165deg,#0a0f24 0%,#111a3d 45%,#22163a 100%);--figon:linear-gradient(180deg,#1c2a5a,#151d3d)}}
+:root[data-theme=dark]{--bg:linear-gradient(165deg,#0a0f24 0%,#111a3d 45%,#22163a 100%);--figon:linear-gradient(180deg,#1c2a5a,#151d3d)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:light-dark(#eef1ff,#0d1330);min-height:100%;scroll-padding-top:130px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);pointer-events:none}
+body{margin:0;color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media(min-width:901px){body{padding-bottom:40px}}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{min-height:48px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--solid);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn .i{color:var(--p)}
+.btn.pri{background:var(--gp);border:0;color:#fff;box-shadow:0 8px 20px rgba(36,87,245,.3)}
+.btn.hot{background:var(--gh);border:0;color:#fff;box-shadow:0 8px 20px rgba(255,90,78,.3)}
+.btn.pri .i,.btn.hot .i{color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--soft);color:var(--p)}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--sh)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 8px}
+.inp{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--solid);font-size:16px}
+.lvb{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+.lvrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg3{grid-template-columns:repeat(3,1fr)!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.4-2.7 4M12 17.2v.1"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+ <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="m16 10.5 5.5-3v9l-5.5-3z"/></symbol>
+ <symbol id="i-selfie" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5c1.3-3.2 3.8-4.8 6.5-4.8s5.2 1.6 6.5 4.8M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5V5a1.5 1.5 0 0 0-1.5-1.5h-8A1.5 1.5 0 0 0 4 5v8a1.5 1.5 0 0 0 1.5 1.5H6"/></symbol>
+ <symbol id="i-rot" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 3.5v5h5"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 7.5h-9a4 4 0 0 0-4 4v.5M17 4.5l3 3-3 3M4 16.5h9a4 4 0 0 0 4-4V12M7 19.5l-3-3 3-3"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.3-5.5 6.5-5.5S15.2 16.6 16 20M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.4.9 2.2 2.6 2.5 5.2"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-run" viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="2"/><path d="m11 8 3.5 1.5L13 14l4 3v4M12.8 14 9 16.5 5.5 16M14.5 9.5l3 2.5 3-.5M11 8 7.5 9 6 12"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M6 20v-7M11 20V6M16 20v-9M21 4l-5 4-5-3-5 5"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 18.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7.5h6M9 11h4"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7zM19 16c.3 1.6 1.1 2.4 2.5 2.6-1.4.3-2.2 1.1-2.5 2.6-.3-1.5-1.1-2.3-2.5-2.6 1.4-.2 2.2-1 2.5-2.6z"/></symbol>
+ <symbol id="i-flagA" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></symbol>
+ <symbol id="i-flagB" viewBox="0 0 24 24"><path d="M18 21V4M18 4H7l2.5 4L7 12h11"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="i-teach" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m10.5 7.8 3.5 2.2-3.5 2.2z"/></symbol>
+ <symbol id="i-up2" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<style>
+.top{position:sticky;top:0;z-index:15;padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px) 10px;background:light-dark(rgba(240,245,255,.72),rgba(12,18,42,.72));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.toprow{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--gp);display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(36,87,245,.35)}
+.logo .i{width:26px;height:26px;color:#fff;stroke-width:2.2}
+.brand h1{font-size:clamp(18px,3.6vw,26px)}
+.brand p{margin:0;font-size:13px;color:var(--mut)}
+@media(max-width:600px){.brand p{display:none}}
+.tools{display:flex;gap:6px}
+.ib{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center;position:relative}
+.ib .i{color:var(--ink)}
+.ib.on{background:var(--gh);border:0}.ib.on .i{color:#fff}
+.tw{display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 14px;font-weight:600;font-size:14px}
+@media(max-width:700px){.tw .t{display:none}.tw{width:44px;padding:0}}
+@media(max-width:430px){.brand h1{font-size:17px;white-space:nowrap}.logo{width:36px;height:36px;border-radius:11px}.logo .i{width:22px;height:22px}.ib,.tw{width:40px;height:40px}.tools{gap:4px}.brand{gap:8px}}
+.steps{max-width:1240px;margin:10px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.step{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mut)}
+.step b{width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:12px;flex:none}
+.step::after{content:"";flex:1;height:3px;border-radius:3px;background:var(--line)}
+.step.on{color:var(--ink)}.step.on b{background:var(--gp);color:#fff}.step.on::after{background:var(--gp)}
+.step.done b{background:var(--ok);color:#fff}.step.done::after{background:var(--ok)}
+.step small{display:none}
+@media(max-width:600px){.step span{display:none}.step b{width:22px;height:22px}}
+</style>
+<header class="top">
+  <div class="toprow">
+    <div class="brand">
+      <div class="logo"><svg class="i"><use href="#i-run"/></svg></div>
+      <div><h1>움직임 동작분석</h1><p>찍고, 비교하고, 고칠 점을 바로 확인해요</p></div>
+    </div>
+    <div class="tools">
+      <button class="ib" id="bHelp" aria-label="사용 방법"><svg class="i"><use href="#i-help"/></svg></button>
+      <button class="ib tw" id="bMode" aria-label="모드 바꾸기"><svg class="i"><use href="#i-swap"/></svg><span class="t">수업 모드</span></button>
+      <button class="ib tw" id="bRef" aria-label="선생님 시범 관리"><svg class="i"><use href="#i-teach"/></svg><span class="t">시범</span></button>
+      <button class="ib" id="bSet" aria-label="채점 기준"><svg class="i"><use href="#i-tune"/></svg></button>
+    </div>
+  </div>
+  <nav class="steps" id="steps">
+    <div class="step on"><b>1</b><span>동작</span></div>
+    <div class="step"><b>2</b><span>촬영</span></div>
+    <div class="step"><b>3</b><span>분석</span></div>
+    <div class="step"><b>4</b><span>결과</span></div>
+  </nav>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(4vw,14px) 8px;display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(min-width:901px){.side{position:sticky;top:120px}}
+.side{display:grid;gap:16px}
+.modebadge{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip.eval{background:var(--gh);color:#fff}
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:900px){.moves{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 8px;scrollbar-width:none}.moves::-webkit-scrollbar{display:none}.mv{flex:0 0 84px;scroll-snap-align:start}}
+.mv{border:1px solid var(--line);background:var(--solid);border-radius:16px;padding:8px 4px 8px;display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:700;line-height:1.15;transition:transform .12s}
+.mv:active{transform:scale(.96)}
+.mv svg{width:34px;height:46px}
+.mv small{font-size:11px;color:var(--mut);font-weight:500}
+.mv[aria-pressed=true]{background:var(--gp);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(36,87,245,.3)}
+.mv[aria-pressed=true] small{color:rgba(255,255,255,.85)}
+.stu{background:light-dark(rgba(255,240,232,.8),rgba(60,30,30,.4));border:1px solid light-dark(#ffd8c6,rgba(255,140,100,.25));border-radius:18px;padding:12px;display:grid;gap:8px}
+.stu .row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+.stu .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{min-height:38px;padding:6px 12px;font-size:13px;border-radius:11px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:16px}
+.vw{border:0;border-radius:12px;background:transparent;padding:8px 6px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px}
+.vw svg{width:26px;height:36px;flex:none}
+.vw b{display:block;font-size:15px;text-align:left}.vw small{font-size:12px;color:var(--mut);display:block;text-align:left}
+.vw[aria-pressed=true]{background:var(--solid);box-shadow:0 4px 12px rgba(15,23,42,.08)}.vw[aria-pressed=true] b{color:var(--p)}
+.vw:disabled{opacity:.35}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cap .big{grid-column:1/-1;min-height:58px;font-size:17px;border-radius:18px}
+.cap .big .i{width:24px;height:24px}
+.cap input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+details.tips{border-top:1px solid var(--line);padding-top:6px}
+details.tips summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+details.tips summary::-webkit-details-marker{display:none}
+details.tips summary .i{transition:transform .2s;color:var(--mut)}
+details.tips[open] summary .i{transform:rotate(45deg)}
+details.tips ul{margin:0;padding-left:20px;font-size:14px;color:var(--mut)}
+.priv{font-size:12px;color:var(--mut);margin:0;display:flex;gap:6px;align-items:center}.priv .i{width:15px;height:15px}
+</style>
+<main class="wrap">
+  <aside class="side">
+    <div class="card side" id="secMove">
+      <div class="modebadge"><span class="chip" id="modeChip">체육수업 모드</span><span class="note" style="margin:0">11가지 이동 움직임</span></div>
+      <div class="moves" id="moves"></div>
+      <div class="stu" id="stuBox">
+        <div class="hd"><b style="font-size:14px">학생 정보 <small id="stuHint" style="font-weight:500;color:var(--mut)"></small></b><button class="btn small" id="bRoster"><svg class="i"><use href="#i-users"/></svg>명단 관리</button></div>
+        <div class="row">
+          <input class="inp" id="sDate" type="date" aria-label="날짜">
+          <input class="inp" id="sId" inputmode="numeric" placeholder="학번" aria-label="학번">
+          <input class="inp" id="sName" placeholder="이름" aria-label="이름" list="rosterList" enterkeyhint="next">
+        </div>
+        <datalist id="rosterList"></datalist>
+        <div class="lvrow" id="lvRow"><span id="lvInfo"></span><button class="btn small" id="bLv" aria-label="단계 바꾸기">단계 바꾸기</button></div>
+      </div>
+      <div>
+        <p class="lbl">촬영 방향</p>
+        <div class="views">
+          <button class="vw" id="vSide" aria-pressed="true"><svg viewBox="0 0 44 60"><g stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"><path d="M22 16v18M22 34l4 12-2 12M22 34l-4 12 0 12M22 18l6 8 2 8M22 18l-4 8-1 8"/></g><circle cx="23" cy="9" r="6" fill="currentColor"/></svg><span><b>측면</b><small>옆에서 촬영</small></span></button>
+          <button class="vw" id="vFront" aria-pressed="false"><svg viewBox="0 0 44 60"><g stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"><path d="M14 18h16M22 18v16M17 34h10M17 34l-2 24M27 34l2 24M14 18l-3 16M30 18l3 16"/></g><circle cx="22" cy="9" r="6" fill="currentColor"/></svg><span><b>정면</b><small>앞에서 촬영</small></span></button>
+        </div>
+        <p class="note" id="viewNote"></p>
+      </div>
+      <div class="cap">
+        <button class="btn hot big" id="bCam"><svg class="i"><use href="#i-cam"/></svg>촬영하기</button>
+        <input type="file" id="fCam" accept="video/*" capture="environment">
+        <button class="btn" id="bSelf"><svg class="i"><use href="#i-selfie"/></svg>셀프 촬영</button>
+        <input type="file" id="fSelf" accept="video/*" capture="user">
+        <label class="btn" for="fLoad"><svg class="i"><use href="#i-up"/></svg>영상 불러오기</label>
+        <input type="file" id="fLoad" accept="video/*">
+      </div>
+      <details class="tips"><summary>촬영 요령 <svg class="i"><use href="#i-x"/></svg></summary><ul id="tipList"></ul></details>
+      <p class="priv"><svg class="i"><use href="#i-lock"/></svg>영상은 이 기기 안에서만 분석되고 전송·저장되지 않아요.</p>
+    </div>
+  </aside>
+
+<style>
+.stage{display:grid;gap:14px}
+.ref h2{font-size:clamp(28px,5vw,40px);margin-top:10px}
+.ref h2 small{font-size:.45em;color:var(--mut);margin-left:8px;font-weight:600;letter-spacing:0}
+.ref .desc{margin:6px 0 14px;color:var(--mut);max-width:70ch}
+.refgrid{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px}
+@media(max-width:620px){.refgrid{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr!important}}
+.figs{display:grid;gap:10px;align-content:start}
+.fig2{border-radius:18px;padding:10px;background:var(--soft);border:2px solid transparent}
+.fig2.on{border-color:var(--p);background:var(--figon)}
+.fig2 p{margin:0 0 4px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.fig2 p i{font-style:normal;color:var(--p)}
+.fig2 svg{width:100%;height:auto;display:block;max-height:220px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mut);font-size:12px}
+td.num,th.num{text-align:right;white-space:nowrap}
+.foot{font-size:12px;color:var(--mut);margin:10px 0 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mut);font-size:12px;padding-top:2px}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
+</style>
+  <section class="stage">
+    <style>
+.refplay{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#1a2a6c,#2457f5 55%,#14b0e6);aspect-ratio:3/4}
+.refplay canvas{position:absolute;inset:0;width:100%;height:100%}
+.refplay span{position:absolute;left:10px;top:8px;font-size:12px;font-weight:700;color:#fff;opacity:.9}
+.mv img{width:38px;height:46px;object-fit:cover;border-radius:10px;display:block}
+.refban{display:flex;align-items:center;gap:8px;background:var(--gh);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;font-weight:700;font-size:14px}
+.refban span{flex:1}.refban .btn{background:rgba(255,255,255,.2);border:0;color:#fff}
+.camv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gtip{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.92);color:#0f172a;border-radius:99px;padding:4px 12px;font-weight:700;font-size:12px}
+.lvban{border-radius:18px;padding:12px 14px;color:#fff;font-weight:700;display:flex;gap:10px;align-items:center;font-size:15px}
+.lvban .i{width:22px;height:22px}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.parts{grid-template-columns:1fr 1fr}}
+.parts div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.parts b{font-size:22px;font-weight:800;display:block;line-height:1.1}
+.parts span{font-size:12px;color:var(--mut);font-weight:600}
+.diffs{margin:10px 0 0;padding-left:18px;font-size:14px}
+.reflist{display:grid;gap:8px}
+.rrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:8px}
+.rrow .ic{width:48px;height:60px;border-radius:10px;overflow:hidden;background:var(--solid);display:grid;place-items:center;color:var(--mut)}
+.rrow .ic img{width:100%;height:100%;object-fit:cover}.rrow .ic svg{width:30px;height:42px}
+.rrow b{display:block;font-size:15px}.rrow small{color:var(--mut);font-size:12px}
+.rrow .acts{display:flex;gap:6px}
+.flt2{display:flex;gap:8px;margin-bottom:10px}
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.gsum div{background:var(--soft);border-radius:14px;padding:10px 12px}.gsum b{display:block;font-size:22px;font-weight:800;line-height:1.1}.gsum span{font-size:12px;color:var(--mut);font-weight:600}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gcard{border:1px solid var(--line);background:var(--solid);border-radius:18px;padding:12px}
+.gcard .gh{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+.gcard h4{margin:0;font-size:16px}
+.gcard p{margin:0;font-size:13px;color:var(--mut)}
+.gcard svg{width:100%;height:auto;display:block;margin-top:6px}
+</style>
+    <div class="card ref" id="refCard">
+      <span class="chip" id="refChip"><svg class="i" style="width:15px;height:15px"><use href="#i-book"/></svg>기준 자세</span>
+      <h2 id="refTitle">걷기</h2>
+      <p class="desc" id="refDesc"></p>
+      <div class="refgrid">
+        <div class="figs" id="figs"></div>
+        <div style="overflow-x:auto"><table class="stack" id="refTable"><thead><tr><th>평가 항목</th><th>동작 팁</th><th class="num">기준 범위</th><th class="num">배점</th></tr></thead><tbody></tbody></table>
+        <p class="foot">각도는 촬영 화면에서 본 관절 각도예요. 거리 값은 몸통 길이(어깨~엉덩이) 또는 어깨너비를 1로 둔 비율이에요.</p></div>
+      </div>
+    </div>
+
+<style>
+.vidcard{display:grid;gap:12px}
+.vhd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.vbox{position:relative;background:#050914;border-radius:18px;overflow:hidden;aspect-ratio:16/10;max-height:70vh;width:100%}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vbox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,9,20,.72);backdrop-filter:blur(4px);color:#fff;text-align:center;padding:20px}
+.bar{width:min(320px,70vw);height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:12px auto 0}
+.bar i{display:block;height:100%;width:0;background:var(--gh);transition:width .2s}
+.trim{display:grid;gap:8px}
+.trim .rr{display:grid;grid-template-columns:2.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.trim input[type=range]{width:100%;accent-color:var(--p);min-height:36px}
+.trim .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trim .acts .pri{grid-column:1/-1;min-height:54px;font-size:16px}
+.legend{font-size:12px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+</style>
+    <div class="card vidcard hidden" id="vidCard">
+      <div class="refban hidden" id="refBan"><svg class="i"><use href="#i-teach"/></svg><span id="refBanT">시범 영상 등록 중</span><button class="btn small" id="bRefCancel">취소</button></div>
+      <div class="vhd"><h3 style="font-size:20px" id="vidTitle">내 영상</h3><span class="legend"><span><i style="background:#fff;outline:1px solid #8892a8"></i>선생님 시범</span><span><i style="background:#3ccf8e"></i>기준 안</span><span><i style="background:#ffd23f"></i>관절 각도</span><span><i style="background:#ff6a5c"></i>기준 밖</span></span></div>
+      <div class="vbox"><video id="vid" playsinline muted controls></video><canvas id="cv"></canvas>
+        <div class="busy hidden" id="busy"><div><b id="busyT" style="font-size:18px">분석 준비 중…</b><div class="bar"><i id="busyBar"></i></div><p id="busyS" style="font-size:13px;opacity:.8;margin:10px 0 0"></p></div></div>
+      </div>
+      <div class="trim" id="trim">
+        <div class="rr"><span>시작</span><input type="range" id="tA" min="0" max="10" step="0.1" value="0"><span id="tAv" class="num">0.0초</span></div>
+        <div class="rr"><span>끝</span><input type="range" id="tB" min="0" max="10" step="0.1" value="10"><span id="tBv" class="num">10.0초</span></div>
+        <p class="note" style="margin:0">동작 구간만 남기면 더 정확해요 (3~8초 권장).</p>
+        <div class="acts">
+          <button class="btn" id="bSetA"><svg class="i"><use href="#i-flagA"/></svg>여기서 시작</button>
+          <button class="btn" id="bSetB"><svg class="i"><use href="#i-flagB"/></svg>여기서 끝</button>
+          <button class="btn pri" id="bAnalyze"><svg class="i"><use href="#i-spark"/></svg><span class="t">자르고 분석하기</span></button>
+        </div>
+      </div>
+    </div>
+
+<style>
+.res{display:grid;gap:18px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:560px){.score{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.grade{justify-content:center}}
+.dial{width:160px;height:160px;position:relative}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial b{font-size:50px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.dial span{font-size:13px;color:var(--mut)}
+.grade{font-size:26px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grade em{font-style:normal;background:var(--gp);color:#fff;border-radius:12px;padding:2px 14px}
+.fb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;text-align:left}
+@media(max-width:560px){.fb{grid-template-columns:1fr;width:100%}}
+.fb div{border-radius:16px;padding:12px 14px;font-size:14px}
+.fb h4{margin:0 0 4px;font-size:14px;display:flex;gap:6px;align-items:center}
+.fb ul{margin:0;padding-left:18px}
+.fb .good{background:light-dark(rgba(14,159,110,.09),rgba(52,211,153,.1))}.fb .good h4{color:var(--ok)}
+.fb .fix{background:light-dark(rgba(255,90,78,.09),rgba(255,120,100,.1))}.fb .fix h4{color:var(--hot)}
+.st{font-weight:700;white-space:nowrap;border:0;background:none;padding:6px 0;min-height:44px;text-align:left}
+.st.ok{color:var(--ok)}.st.mid{color:var(--mid)}.st.bad{color:var(--bad)}
+.st u{text-decoration:none;font-weight:400;font-size:11px;color:var(--mut);display:block}
+.meter{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px;min-width:60px}
+.meter i{display:block;height:100%;border-radius:9px}
+.chartbox{position:relative;height:220px}
+.chartbox svg{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{min-height:36px;padding:4px 12px;border-radius:9px;border:0;background:transparent;font-size:13px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--solid);color:var(--p);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.resacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resacts .hot{grid-column:1/-1}
+@media(min-width:700px){.resacts{grid-template-columns:repeat(4,minmax(0,1fr))}.resacts .hot{grid-column:auto}}
+.summary{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:12px;font-size:14px;margin:0;font-family:inherit}
+.sh3{font-size:19px;margin-bottom:6px}
+</style>
+    <div class="card res hidden" id="resCard">
+      <div class="lvban hidden" id="lvBan"></div>
+      <div class="score">
+        <div class="dial"><svg viewBox="0 0 100 100"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#2457f5"/><stop offset="1" stop-color="#14b0e6"/></linearGradient></defs><circle cx="50" cy="50" r="44" fill="none" stroke="var(--soft)" stroke-width="9"/><circle id="dialArc" cx="50" cy="50" r="44" fill="none" stroke="url(#gd)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 999"/></svg><div><b id="rScore">0</b><span id="rCap">일치율 %</span></div></div>
+        <div style="width:100%">
+          <div class="grade"><span id="rMove">걷기</span><em id="rGrade">A</em><span id="rGradeT" style="font-size:18px;color:var(--mut);font-weight:600"></span></div>
+          <p class="note" id="rItem" style="font-size:14px;font-weight:600;color:var(--ink)"></p><p class="note" id="rMeta" style="font-size:13px"></p>
+          <div class="fb"><div class="good"><h4><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg>잘한 동작</h4><ul id="rGood"></ul></div><div class="fix"><h4><svg class="i" style="width:16px;height:16px"><use href="#i-spark"/></svg>고칠 동작</h4><ul id="rFix"></ul></div></div>
+        </div>
+      </div>
+      <div id="partWrap" class="hidden">
+        <h3 class="sh3">선생님 시범과 비교</h3>
+        <div class="parts" id="parts"></div>
+        <ul class="diffs" id="rDiff"></ul>
+      </div>
+      <div>
+        <h3 class="sh3">항목별 정밀 분석 <small class="note" id="itemNote"></small></h3>
+        <p class="note" style="margin:0 0 6px">판정을 누르면 선생님 판단으로 바꿀 수 있어요 (자동 → 일치 → 불일치 → 자동).</p>
+        <div style="overflow-x:auto"><table class="stack" id="rTable"><thead><tr><th>평가 항목</th><th class="num">기준</th><th class="num">내 값</th><th>일치도</th><th>판정</th><th class="num">점수</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div id="chartWrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><h3 class="sh3" style="margin:0">관절 각도 변화</h3><div class="tabs" id="chartTabs"><button data-k="knee" aria-pressed="true">무릎</button><button data-k="elbow" aria-pressed="false">팔꿈치</button><button data-k="hip" aria-pressed="false">엉덩이 높이</button></div></div>
+        <div class="chartbox"><svg id="chart"></svg></div>
+      </div>
+      <div id="histWrap" class="hidden">
+        <h3 class="sh3">회차별 일치율 변화 <small class="note" id="histNote"></small></h3>
+        <div class="chartbox" style="height:180px"><svg id="hist"></svg></div>
+      </div>
+      <div>
+        <h3 class="sh3">결과 요약</h3>
+        <pre class="summary" id="rSum"></pre>
+      </div>
+      <div class="resacts">
+        <button class="btn" id="bCopy"><svg class="i"><use href="#i-copy"/></svg>요약 복사</button>
+        <button class="btn" id="bReplay"><svg class="i"><use href="#i-play"/></svg>다시 보기</button>
+        <button class="btn" id="bOther"><svg class="i"><use href="#i-rot"/></svg><span class="t">정면으로 다시 분석</span></button>
+        <button class="btn hot" id="bNext"><svg class="i"><use href="#i-next"/></svg>다음 학생 촬영</button>
+        <button class="btn" id="bMakeRef" style="grid-column:1/-1"><svg class="i"><use href="#i-teach"/></svg>이 영상을 선생님 시범으로 등록</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+.recs{max-width:1240px;margin:0 auto;padding:8px max(4vw,14px) 24px}
+.recs .card{display:grid;gap:12px}
+.recs .hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.recs h2{font-size:24px}
+.recbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.recbar{grid-template-columns:1fr 1fr}}
+.recbar .btn{font-size:14px;padding:8px 10px}
+.flt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+@media(max-width:600px){.flt{grid-template-columns:1fr 1fr}.flt select{grid-column:1/-1}}
+.empty{padding:28px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:18px}
+.x{border:0;background:none;color:var(--mut);min-height:40px;min-width:40px;border-radius:10px;display:inline-grid;place-items:center;font-size:13px;font-weight:700}
+.warn{font-size:12px;color:var(--mut);margin:0}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 24px;font-size:12px;color:var(--mut)}
+</style>
+<section class="recs" id="recSec">
+  <div class="card">
+    <div class="hd"><h2 id="recTitle">기록과 성장</h2><div class="tabs" id="recTabs"><button data-v="grow" aria-pressed="true">성장 차트</button><button data-v="class" aria-pressed="false">반 전체</button><button data-v="list" aria-pressed="false">기록 목록</button></div></div>
+    <div id="pGrow">
+      <div class="flt2"><select class="inp" id="gStu" aria-label="학생 고르기"></select></div>
+      <div class="gsum" id="gSum"></div>
+      <div class="ggrid" id="gGrid"></div>
+      <p class="note" style="margin:8px 0 0">점 색 = 그때의 단계 (<span style="color:#0ea5c6;font-weight:700">기초</span> · <span style="color:#2457f5;font-weight:700">발전</span> · <span style="color:#ff5a4e;font-weight:700">심화</span>), 테두리 점 = 진단, ▲ = 승급</p>
+    </div>
+    <div id="pClass" class="hidden">
+      <div class="flt2"><select class="inp" id="cMove" aria-label="동작 고르기"></select></div>
+      <div style="overflow-x:auto"><table class="stack" id="clsTable"><thead><tr><th>학번</th><th>이름</th><th class="num">진단</th><th class="num">최근</th><th class="num">최고</th><th class="num">횟수</th><th>단계</th><th class="num">변화</th></tr></thead><tbody></tbody></table></div>
+      <div class="empty hidden" id="clsEmpty">이 동작을 찍은 학생이 아직 없어요.</div>
+    </div>
+    <div id="pList" class="hidden" style="display:grid;gap:12px">
+      <div class="flt"><select class="inp" id="fMove"><option value="">모든 동작</option></select><label class="btn small" style="min-height:48px"><input type="checkbox" id="fBest" style="width:18px;height:18px;accent-color:var(--p)"> 학생별 최고점</label><button class="btn" id="bCsv"><svg class="i"><use href="#i-down"/></svg>엑셀</button></div>
+      <select class="inp" id="recPick" aria-label="기록 다시 보기"><option value="">분석한 영상이 여기에 차례대로 쌓여요</option></select>
+      <div style="overflow-x:auto"><table class="stack" id="recTable"><thead><tr><th>날짜</th><th>학번</th><th>이름</th><th>동작</th><th class="num">점수</th><th>단계</th><th>등급</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="empty hidden" id="recEmpty">아직 기록이 없어요. 영상을 분석하면 여기에 쌓여요.</div>
+    </div>
+    <div class="recbar">
+      <button class="btn" id="bReport"><svg class="i"><use href="#i-doc"/></svg>전체 리포트</button>
+      <button class="btn" id="bBackup"><svg class="i"><use href="#i-down"/></svg>백업 받기</button>
+      <label class="btn" for="fRestore"><svg class="i"><use href="#i-up"/></svg>백업 불러오기</label>
+      <input type="file" id="fRestore" accept=".json,application/json" class="hidden">
+      <button class="btn" id="bClear"><svg class="i" style="color:var(--bad)"><use href="#i-trash"/></svg><span class="t">목록 비우기</span></button>
+    </div>
+    <p class="warn" id="recLbl">기록은 이 기기의 브라우저에만 남아요. 가끔 백업해 두세요.</p>
+  </div>
+</section>
+<footer>자세 인식: MediaPipe Pose (Google, Apache-2.0). 결과는 선생님의 최종 판단을 돕는 참고 자료예요.</footer>
+
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:16;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.82),rgba(14,20,46,.85));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+@media(min-width:901px){.tabbar{display:none}}
+.tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:48px;padding:4px 0}
+.tabbar button .i{width:22px;height:22px}
+.tabbar button.on{color:var(--p)}
+.tabbar .fab{position:relative;top:-14px}
+.tabbar .fab span{width:60px;height:60px;border-radius:20px;background:var(--gh);display:grid;place-items:center;box-shadow:0 10px 24px rgba(255,90,78,.4);border:4px solid light-dark(#fff,#0e142e)}
+.tabbar .fab .i{color:#fff;width:26px;height:26px}
+.tabbar .fab{color:var(--ink)}
+</style>
+<nav class="tabbar" id="tabbar" aria-label="화면 이동">
+  <button data-go="secMove" class="on"><svg class="i"><use href="#i-run"/></svg>동작</button>
+  <button data-go="refCard"><svg class="i"><use href="#i-book"/></svg>기준</button>
+  <button class="fab" id="tabCam" aria-label="촬영하기"><span><svg class="i"><use href="#i-cam"/></svg></span>촬영</button>
+  <button data-go="resCard"><svg class="i"><use href="#i-chart"/></svg>결과</button>
+  <button data-go="recSec"><svg class="i"><use href="#i-list"/></svg>기록</button>
+</nav>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(6,10,28,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:30}
+.dlg>div{background:var(--solid);border-radius:26px;max-width:880px;width:100%;max-height:88vh;overflow:auto;padding:22px;display:grid;gap:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+@media(max-width:600px){.dlg{place-items:end stretch;padding:0}.dlg>div{border-radius:26px 26px 0 0;max-height:92vh;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}}
+.dlg .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg h2{font-size:24px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.how div{background:var(--soft);border-radius:18px;padding:14px;font-size:14px}
+.how b{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.how b em{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--gp);color:#fff;display:grid;place-items:center;font-size:13px}
+.how ol{margin:6px 0 0;padding-left:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{min-height:54px;border-radius:11px;border:0;background:transparent;line-height:1.25;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--solid);color:var(--p);font-weight:800;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.seg small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+textarea.inp{min-height:160px;font-family:ui-monospace,monospace;font-size:14px}
+</style>
+<div class="dlg hidden" id="dHelp" role="dialog" aria-modal="true" aria-labelledby="hHelp"><div>
+  <div class="hd"><div><h2 id="hHelp">사용 방법</h2><p class="note" style="margin:2px 0 0">4단계로 끝나는 동작분석</p></div><button class="ib" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="how">
+    <div><b><em>1</em>준비</b><ol><li>평가할 <strong>움직임 동작</strong>을 골라요. 기준 자세와 채점 항목이 나와요.</li><li><strong>촬영 방향</strong>(측면·정면)을 골라요.</li><li>필요하면 <strong>채점 기준</strong>(오른쪽 위 조절 아이콘)을 정해요.</li></ol></div>
+    <div><b><em>2</em>촬영</b><ol><li><strong>촬영하기</strong>·<strong>셀프 촬영</strong>으로 찍거나 <strong>영상 불러오기</strong>.</li><li>전신이 나오게, 한 사람만, 3~8초. 카메라는 고정!</li><li>동작 구간만 남기고 <strong>분석하기</strong>.</li></ol></div>
+    <div><b><em>3</em>결과</b><ol><li><strong>일치율·등급</strong>과 잘한 동작·고칠 동작 확인.</li><li><strong>다시 보기</strong>로 관절 뼈대와 각도를 함께 봐요.</li><li>같은 영상을 다른 방향 기준으로 다시 채점할 수 있어요.</li></ol></div>
+    <div><b><em>4</em>기록</b><ol><li>분석할 때마다 자동으로 기록돼요.</li><li><strong>전체 리포트</strong>는 브라우저에서 열어 PDF로 인쇄해요.</li><li><strong>백업 받기</strong>로 보관, <strong>요약 복사</strong>로 제출란에 붙여 넣기.</li></ol></div>
+  </div>
+  <div class="how">
+    <div><b>수업 · 수행평가 모드</b>위쪽 모드 버튼으로 바꿔요. 수업 모드는 회차별 성장 그래프, 수행평가 모드는 학생별 기록과 최고점 반영.</div>
+    <div><b>학생 명단</b>명단을 붙여 넣거나 엑셀·CSV로 올리면 학번만 써도 이름이 채워져요. 이름 칸에서 엔터를 누르면 다음 번호로 넘어가요.</div>
+    <div><b>선생님 시범</b>위쪽 <strong>시범</strong> 버튼에서 동작마다 정면 시범 영상을 올려요. 학생이 촬영하면 흰 선 인형이 시범대로 움직이고, 결과에서 시범과 겹쳐 비교해요.</div>
+    <div><b>진단과 단계</b>이름을 넣고 처음 찍으면 진단이에요. 점수에 따라 기초·발전·심화 단계가 정해지고, 승급 점수를 넘으면 다음 단계로 올라가요. 아래 <strong>성장 차트</strong>에서 변화를 볼 수 있어요.</div>
+    <div><b>개인정보</b>영상은 이 기기 안에서만 분석되고 전송·저장되지 않아요. 기록은 이 브라우저에만 남아요.</div>
+  </div>
+  <button class="btn pri" data-close>시작하기</button>
+</div></div>
+
+<div class="dlg hidden" id="dSet" role="dialog" aria-modal="true" aria-labelledby="hSet"><div style="max-width:520px">
+  <div class="hd"><h2 id="hSet">채점 기준 설정</h2><button class="ib" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="note" style="margin:0">교사용 설정이에요. 이 기기에 저장되며 모든 동작에 똑같이 적용돼요.</p>
+  <div class="grid2">
+    <label><span class="lbl" style="display:block">‘일치’ 기준(점 이상)</span><input class="inp" id="cOk" type="number" inputmode="numeric" min="1" max="100"></label>
+    <label><span class="lbl" style="display:block">‘부분 일치’ 기준</span><input class="inp" id="cMid" type="number" inputmode="numeric" min="0" max="100"></label>
+  </div>
+  <label><span class="lbl" style="display:block">등급 구간 (A/B/C/D 하한, 쉼표로 구분)</span><input class="inp" id="cGrades"></label>
+  <p class="note" style="margin:0">마지막 구간 미만은 E로 표시해요.</p>
+  <div style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px">
+    <p class="lbl" style="margin:0">수준별 단계</p>
+    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="cDiag" style="width:22px;height:22px;accent-color:var(--p)"> 첫 촬영을 진단으로 쓰고 단계를 정해요</label>
+    <div class="grid3"><label><span class="lbl" style="display:block">발전 시작 점수</span><input class="inp" id="cL1" type="number" inputmode="numeric"></label><label><span class="lbl" style="display:block">심화 시작 점수</span><input class="inp" id="cL2" type="number" inputmode="numeric"></label><label><span class="lbl" style="display:block">승급 점수</span><input class="inp" id="cUp" type="number" inputmode="numeric"></label></div>
+    <div><p class="lbl">이름 없이 찍을 때 단계</p><div class="seg seg3" id="cDef"><button data-l="0" aria-pressed="false">기초</button><button data-l="1" aria-pressed="true">발전</button><button data-l="2" aria-pressed="false">심화</button></div></div>
+    <p class="note" style="margin:0"><b>기초</b>: 기준 범위를 넓히고 감점을 줄여요 · 시범 비교 허용 50°<br><b>발전</b>: 기본 기준 · 허용 40°<br><b>심화</b>: 범위를 좁히고 감점을 키워요 · 허용 30°<br>진단은 발전 기준으로 채점하고, 현재 단계에서 승급 점수 이상이면 다음 단계로 올라가요.</p>
+  </div>
+  <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="cFast" style="width:22px;height:22px;accent-color:var(--p)"> 빠른 분석 모드 <small class="note" style="margin:0">(오래된 태블릿용)</small></label>
+  <button class="btn pri" id="bSetSave"><svg class="i"><use href="#i-check"/></svg>저장</button>
+</div></div>
+
+<div class="dlg hidden" id="dRoster" role="dialog" aria-modal="true" aria-labelledby="hRos"><div style="max-width:560px">
+  <div class="hd"><h2 id="hRos">학생 명단 관리</h2><button class="ib" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="note" style="margin:0">한 줄에 한 명씩 <b>학번, 이름</b> 또는 <b>학년, 반, 번호, 이름</b>. 엑셀에서 복사해 붙여 넣어도 돼요.</p>
+  <textarea class="inp" id="rosText" placeholder="30201, 김하늘&#10;30202, 이바다&#10;3	2	3	박산"></textarea>
+  <div class="grid2"><label class="btn" for="fRos"><svg class="i"><use href="#i-up"/></svg>파일 올리기</label><input type="file" id="fRos" accept=".csv,.txt,.xlsx,.xls" class="hidden"><button class="btn" id="bRosTpl"><svg class="i"><use href="#i-down"/></svg>양식 받기</button></div>
+  <p class="note" id="rosMsg" style="margin:0"></p>
+  <button class="btn pri" id="bRosSave"><svg class="i"><use href="#i-check"/></svg>명단 저장</button>
+</div></div>
+
+<div class="dlg hidden" id="dRef" role="dialog" aria-modal="true" aria-labelledby="hRef"><div style="max-width:640px">
+  <div class="hd"><div><h2 id="hRef">선생님 시범 관리</h2><p class="note" style="margin:2px 0 0">정면에서 찍은 시범 영상을 동작마다 하나씩 등록해요</p></div><button class="ib" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="reflist" id="refList"></div>
+  <input type="file" id="fRefVid" accept="video/*" class="hidden">
+  <div class="grid2"><button class="btn" id="bRefExp"><svg class="i"><use href="#i-down"/></svg>시범 파일 내보내기</button><label class="btn" for="fRefImp"><svg class="i"><use href="#i-up"/></svg>시범 파일 불러오기</label><input type="file" id="fRefImp" accept=".json,application/json" class="hidden"></div>
+  <p class="note" style="margin:0">학생 기기에서 쓰려면 내보낸 <b>refs.json</b>을 GitHub Pages의 index.html 옆에 올려 두세요. 앱을 열면 자동으로 불러와요. 영상은 올라가지 않고 관절 점·선 데이터와 아이콘 사진만 담겨요.</p>
+</div></div>
+
+<style>
+.cam{max-width:760px!important}
+.camv{position:relative;background:#000;border-radius:20px;overflow:hidden;aspect-ratio:16/9;max-height:62vh}
+@media(max-width:600px){.camv{aspect-ratio:3/4}}
+.camv video{width:100%;height:100%;object-fit:cover;display:block}
+.camv.mirror video{transform:scaleX(-1)}
+.camv .cd{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}
+.camv .rec{position:absolute;left:12px;top:12px;background:rgba(229,72,77,.92);color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px}
+.camv .guide{position:absolute;inset:7% 28%;border:2px dashed rgba(255,255,255,.55);border-radius:45% 45% 12% 12%;pointer-events:none}
+.camacts{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.camacts .hot{min-height:58px;font-size:17px;border-radius:18px}
+</style>
+<div class="dlg hidden" id="dCam" role="dialog" aria-modal="true" aria-labelledby="hCam"><div class="cam">
+  <div class="hd"><h2 id="hCam">촬영하기</h2><button class="ib" id="bCamClose" aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="camv" id="camBox"><video id="camV" playsinline muted autoplay></video><div class="guide" id="camGuide"></div><canvas id="camG"></canvas><span class="gtip hidden" id="camTip">흰 선 = 선생님 시범 · 따라 해요!</span><div class="cd" id="camCd"></div><span class="rec hidden" id="camRec">● REC 0.0초</span></div>
+  <p class="note" style="margin:0">점선 안에 전신이 들어오게 서요. 3초 뒤 녹화가 시작되고 최대 15초 뒤 자동으로 멈춰요.</p>
+  <div class="camacts"><button class="ib" id="bCamFlip" aria-label="카메라 전환" style="width:58px;height:58px;border-radius:18px"><svg class="i"><use href="#i-flip"/></svg></button><button class="btn hot" id="bCamRec"><span class="t">● 녹화 시작</span></button></div>
+</div></div>
+
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--solid);padding:12px 18px;border-radius:16px;font-size:14px;font-weight:600;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)"></div>
+
+<script>
+{
+/* ---------- utilities ---------- */
+const goTo=el=>{const y=Math.max(0,el.getBoundingClientRect().top+scrollY-(innerWidth>900?130:110)),y0=scrollY;try{scrollTo({top:y,behavior:'smooth'})}catch(e){scrollTo(0,y)}setTimeout(()=>{if(Math.abs(scrollY-y0)<2&&Math.abs(y-y0)>2)scrollTo(0,y)},450)};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const fin=a=>a.filter(Number.isFinite);
+const srt=a=>fin(a).sort((x,y)=>x-y);
+const med=a=>{const s=srt(a);return s.length?s[Math.floor(s.length/2)]:NaN};
+const pct=(a,p)=>{const s=srt(a);return s.length?s[Math.min(s.length-1,Math.round(p*(s.length-1)))]:NaN};
+const mean=a=>{const s=fin(a);return s.length?s.reduce((x,y)=>x+y,0)/s.length:NaN};
+const corr=(a,b)=>{const ma=mean(a),mb=mean(b);let n=0,da=0,db=0;for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;if(!Number.isFinite(x)||!Number.isFinite(y))continue;n+=x*y;da+=x*x;db+=y*y}return da&&db?n/Math.sqrt(da*db):0};
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const deg=r=>r*180/Math.PI;
+const ang=(a,b,c)=>{const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y,d=Math.hypot(ux,uy)*Math.hypot(vx,vy);return d?deg(Math.acos(Math.max(-1,Math.min(1,(ux*vx+uy*vy)/d)))):NaN};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2600)};
+
+/* ---------- metrics (C = analysed context) ---------- */
+const M={
+ opp:{u:'r',f:C=>-corr(C.F.map(f=>f.L[15].x-f.L[16].x),C.F.map(f=>f.L[27].x-f.L[28].x))},
+ oppK:{u:'r',f:C=>-corr(C.F.map(f=>f.L[15].x-f.L[16].x),C.F.map(f=>f.L[25].x-f.L[26].x))},
+ lean:{u:'°',f:C=>med(C.F.map(f=>f.lean))},
+ fly:{u:'%',f:C=>100*C.F.filter(f=>f.fly).length/C.F.length},
+ stride:{u:'x',f:C=>pct(C.F.map(f=>Math.abs(f.ax)),.9)},
+ elbow:{u:'°',f:C=>med(C.F.map(f=>(f.eL+f.eR)/2))},
+ thigh:{u:'°',f:C=>pct(C.F.map(f=>Math.max(f.thL,f.thR)),.9)},
+ kneeRise:{u:'x',f:C=>pct(C.F.map(f=>f.rise),.9)},
+ armSwing:{u:'x',f:C=>mean([15,16].map(i=>{const a=C.F.map(f=>(f.L[i].y-f.sh.y)/C.T);return pct(a,.9)-pct(a,.1)}))},
+ prepKnee:{u:'°',f:C=>{const i=C.F.findIndex(f=>f.fly);const seg=C.F.slice(0,i>2?i:C.F.length);return pct(seg.map(f=>(f.kL+f.kR)/2),.05)}},
+ armUp:{u:'x',f:C=>Math.max(...C.F.map(f=>(f.sh.y-Math.min(f.L[15].y,f.L[16].y))/C.T))},
+ sync:{u:'x',f:C=>{const s=C.F.filter(f=>f.fly);return s.length?med(s.map(f=>Math.abs(f.ad))):NaN}},
+ height:{u:'x',f:C=>Math.max(0,pct(C.F.map(f=>f.h),.97))},
+ landKnee:{u:'°',f:C=>{let j=-1;C.F.forEach((f,i)=>{if(f.fly)j=i});const seg=j>=0?C.F.slice(j+1,j+12):[];return seg.length?pct(seg.map(f=>(f.kL+f.kR)/2),.05):NaN}},
+ oneFoot:{u:'%',f:C=>{const s=C.F.map(f=>Math.abs(f.ad)>.2?Math.sign(f.ad):0);const p=s.filter(v=>v>0).length,n=s.filter(v=>v<0).length;return 100*Math.max(p,n)/C.F.length}},
+ hops:{u:'회',f:C=>C.pk.length},
+ freeKnee:{u:'°',f:C=>{const s=C.F.filter(f=>Math.abs(f.ad)>.2).map(f=>f.ad>0?f.kR:f.kL);return med(s)}},
+ split:{u:'x',f:C=>{const s=C.F.filter(f=>f.h>.06);return s.length?Math.max(...s.map(f=>Math.abs(f.ax))):NaN}},
+ leadKnee:{u:'°',f:C=>{const s=C.F.filter(f=>f.h>.06);return s.length?pct(s.map(f=>Math.max(f.kL,f.kR)),.9):NaN}},
+ alt:{u:'%',f:C=>{const sg=C.pk.map(i=>Math.sign(C.F[i].ad)).filter(v=>v);if(sg.length<2)return 0;let a=0;for(let i=1;i<sg.length;i++)if(sg[i]!==sg[i-1])a++;return 100*a/(sg.length-1)}},
+ lead:{u:'%',f:C=>{const s=C.F.map(f=>Math.sign(f.ax*C.dir)).filter(v=>v);const p=s.filter(v=>v>0).length;return s.length?100*Math.max(p,s.length-p)/s.length:NaN}},
+ close:{u:'x',f:C=>pct(C.F.map(f=>Math.abs(f.ax)),.1)},
+ disp:{u:'x',f:C=>C.disp},
+ lat:{u:'x',f:C=>C.dispX/C.shw},
+ face:{u:'x',f:C=>C.shw/C.T},
+ nocross:{u:'%',f:C=>{const s=C.F.map(f=>Math.sign(f.L[27].x-f.L[28].x)).filter(v=>v);const p=s.filter(v=>v>0).length;return s.length?100*Math.max(p,s.length-p)/s.length:NaN}},
+ knee:{u:'°',f:C=>med(C.F.map(f=>(f.kL+f.kR)/2))},
+ gap:{u:'x',f:C=>{const a=C.F.map(f=>Math.abs(f.L[27].x-f.L[28].x)/C.shw);return pct(a,.9)-pct(a,.1)}},
+ tuck:{u:'x',f:C=>Math.min(...C.F.map(f=>dist(f.L[0],mid(f.L[25],f.L[26]))/C.T))},
+ sweep:{u:'°',f:C=>{let t=0,p=C.F[0].tr;for(const f of C.F.slice(1)){let d=f.tr-p;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;t+=d;p=f.tr}return Math.abs(deg(t))}},
+ invert:{u:'x',f:C=>Math.max(...C.F.map(f=>(f.sh.y-f.hp.y)/C.T))},
+ finish:{u:'°',f:C=>med(C.F.slice(-Math.max(3,Math.round(C.F.length*.12))).map(f=>f.lean))},
+ hands:{u:'%',f:C=>100*C.F.filter(f=>Math.max(f.L[15].y,f.L[16].y)>f.sh.y+.4*C.T).length/C.F.length},
+ flat:{u:'°',f:C=>med(C.F.map(f=>f.lean))}
+};
+const TOL={'°':30,'x':.45,'%':30,'r':.45,'회':2};
+const NARROW={'°':5,'x':.06,'%':5,'r':.06,'회':0};
+const it=(k,n,ph,tip,lo,hi,pts)=>({k,n,ph,tip,lo,hi,pts});
+
+/* ---------- movements: 영상 속 11가지 이동 움직임 ---------- */
+const MOVES=[
+ {id:'walk',n:'걷기',en:'Walking',rec:'f',d:'발뒤꿈치부터 닿으며 한 발씩 번갈아 앞으로. 팔은 반대 다리와 함께 자연스럽게 흔들어요.',
+  tips:['카메라를 허리 높이에 두고 이동 방향과 직각으로 놓아요.','카메라에서 4~5m 떨어져 화면 가로로 지나가며 4~6걸음 걸어요.'],
+  s:[it('opp','팔다리 엇갈려 흔들기','이동 중','오른발이 나갈 때 왼팔이 앞으로 와요.',.3,1,25),it('lean','상체 곧게 세우기','이동 중','머리부터 엉덩이까지 한 줄로 세우고 앞을 봐요.',0,12,25),it('fly','한 발은 항상 땅에','이동 중','뛰지 말고 한 발이 땅에 닿아 있게 걸어요.',0,5,25),it('stride','알맞은 보폭','이동 중','발을 끌지 말고 몸통 길이만큼 성큼 내디뎌요.',.6,1.4,25)],
+  f:[it('armSwing','팔 흔들기','이동 중','팔을 몸 옆에서 앞뒤로 자연스럽게 흔들어요.',.15,.8,30),it('lean','몸 좌우로 기울지 않기','이동 중','어깨가 한쪽으로 기울지 않게 바르게 걸어요.',0,8,35),it('fly','한 발은 항상 땅에','이동 중','뛰지 말고 한 발이 땅에 닿아 있게 걸어요.',0,5,35)],
+  pose:{s:{h:[50,22],s:[50,38],p:[50,78],a:[[56,58],[61,75]],b:[[44,58],[39,73]],l:[[58,108],[66,140]],m:[[46,110],[38,139]],g:1},f:{h:[50,22],sl:[40,38],sr:[60,38],pl:[44,76],pr:[56,76],el:[36,56],hl:[36,72],er:[64,56],hr:[66,72],kl:[44,108],fl:[44,140],kr:[57,106],fr:[58,134]}}},
+ {id:'run',n:'달리기',en:'Running',rec:'f',d:'두 발이 모두 땅에서 떨어지는 순간이 있는 빠른 이동. 팔꿈치를 굽혀 다리와 반대로 힘차게 흔들어요.',
+  tips:['카메라를 고정하고 화면을 가로질러 달려요.','5m 이상 떨어져 전신이 계속 보이게 찍어요.'],
+  s:[it('fly','두 발이 뜨는 순간','이동 중','발끝으로 땅을 밀어 두 발이 잠깐 뜨게 달려요.',10,45,20),it('elbow','팔꿈치 직각으로 굽히기','이동 중','팔꿈치를 ㄴ자로 굽혀 앞뒤로 흔들어요.',70,110,20),it('opp','팔다리 엇갈려 흔들기','이동 중','다리와 반대쪽 팔이 함께 앞으로 나와요.',.3,1,20),it('thigh','무릎 앞으로 들어올리기','이동 중','앞으로 나가는 무릎을 허벅지가 비스듬히 설 만큼 올려요.',45,90,20),it('lean','상체 살짝 앞으로','이동 중','몸을 살짝 앞으로 기울여 달려요. 너무 숙이면 안 돼요.',5,20,20)],
+  f:[it('fly','두 발이 뜨는 순간','이동 중','발끝으로 땅을 밀어 두 발이 잠깐 뜨게 달려요.',10,45,30),it('armSwing','팔 힘차게 흔들기','이동 중','팔을 크게 앞뒤로 흔들어요.',.3,1.2,35),it('kneeRise','무릎 들어올리기','이동 중','무릎을 앞으로 높이 들어올려요.',.35,1,35)],
+  pose:{s:{h:[57,22],s:[53,38],p:[46,76],a:[[62,52],[68,40]],b:[[38,54],[31,66]],l:[[64,88],[63,114]],m:[[40,104],[25,118]],g:0},f:{h:[50,22],sl:[40,38],sr:[60,38],pl:[44,76],pr:[56,76],el:[34,54],hl:[40,44],er:[66,56],hr:[64,68],kl:[44,94],fl:[44,118],kr:[57,108],fr:[57,132]}}},
+ {id:'jump',n:'뛰기',en:'Jumping',rec:'f',d:'두 발로 동시에 차올라 두 발로 동시에 착지해요. 무릎을 굽혀 준비하고 팔을 힘차게 휘둘러요.',
+  tips:['옆에서 3~4m 떨어져 찍어요.','준비 자세부터 착지 후 멈출 때까지 담아요.'],
+  s:[it('prepKnee','도약 전 무릎 굽힘','준비','무릎을 충분히 굽혔다가 힘차게 펴요.',90,140,20),it('armUp','팔 앞·위로 휘두르기','도약','팔을 뒤에서 앞·위로 크게 휘둘러요.',.2,1.5,20),it('sync','두 발 함께 뜨기','공중','두 발을 모아 동시에 뛰고 동시에 내려요.',0,.15,20),it('height','점프 높이','공중','발끝으로 바닥을 힘껏 밀어 높이 떠올라요.',.2,1.5,20),it('landKnee','무릎 굽혀 착지','착지','내려올 때 무릎을 굽혀 충격을 줄여요.',90,150,20)],
+  f:[it('prepKnee','도약 전 무릎 굽힘','준비','무릎을 충분히 굽혔다가 힘차게 펴요.',90,140,25),it('sync','두 발 함께 뜨기','공중','두 발을 모아 동시에 뛰고 동시에 내려요.',0,.15,25),it('height','점프 높이','공중','발끝으로 바닥을 힘껏 밀어 높이 떠올라요.',.2,1.5,25),it('landKnee','무릎 굽혀 착지','착지','내려올 때 무릎을 굽혀 충격을 줄여요.',90,150,25)],
+  pose:{s:{h:[45,50],s:[47,64],p:[38,96],a:[[36,78],[26,88]],b:[[38,80],[28,90]],l:[[54,114],[47,140]],m:[[52,116],[44,140]],g:1},f:{h:[50,50],sl:[40,64],sr:[60,64],pl:[43,96],pr:[57,96],el:[34,80],hl:[31,92],er:[66,80],hr:[69,92],kl:[38,116],fl:[42,140],kr:[62,116],fr:[58,140]}}},
+ {id:'hop',n:'한발뛰기',en:'Hopping',rec:'f',d:'한 발로 뛰어올라 같은 발로 착지하며 연속으로 이동해요. 든 다리는 굽혀 리듬을 만들어요.',
+  tips:['옆에서 찍고, 3번 이상 연속으로 뛰어요.','든 발이 땅에 닿지 않게 해요.'],
+  s:[it('oneFoot','한 발로만 뛰기','이동 중','든 발은 끝까지 땅에 닿지 않게 해요.',85,100,30),it('hops','연속 뛰기','이동 중','멈추지 않고 3번 이상 이어서 뛰어요.',3,30,25),it('freeKnee','든 다리 굽히기','이동 중','든 다리 무릎을 굽혀 뒤나 앞으로 들어요.',60,120,25),it('armSwing','팔로 리듬 맞추기','이동 중','팔을 위아래로 흔들어 힘을 보태요.',.1,1,20)],
+  f:[it('oneFoot','한 발로만 뛰기','이동 중','든 발은 끝까지 땅에 닿지 않게 해요.',85,100,35),it('hops','연속 뛰기','이동 중','멈추지 않고 3번 이상 이어서 뛰어요.',3,30,35),it('armSwing','팔로 리듬 맞추기','이동 중','팔을 위아래로 흔들어 힘을 보태요.',.1,1,30)],
+  pose:{s:{h:[50,20],s:[50,36],p:[50,74],a:[[58,52],[63,40]],b:[[42,54],[37,66]],l:[[52,104],[50,130]],m:[[46,100],[33,92]],g:0},f:{h:[50,20],sl:[40,36],sr:[60,36],pl:[44,74],pr:[56,74],el:[32,52],hl:[30,40],er:[68,52],hr:[70,40],kl:[44,104],fl:[44,132],kr:[58,100],fr:[58,112]}}},
+ {id:'leap',n:'도약하기',en:'Leaping',rec:'f',d:'한 발로 힘차게 차고 공중에서 다리를 앞뒤로 크게 벌린 뒤 반대 발로 착지해요.',
+  tips:['옆에서 찍고 2~3걸음 도움닫기 후 뛰어요.','공중 동작이 화면 가운데 오게 해요.'],
+  s:[it('split','다리 앞뒤로 크게 벌리기','공중','공중에서 앞다리와 뒷다리를 쭉 벌려요.',1.2,3,30),it('height','공중에 오래 머물기','공중','도약 발로 바닥을 세게 차 높이 떠요.',.25,1.5,25),it('leadKnee','앞다리 쭉 뻗기','공중','앞다리를 무릎까지 쭉 펴서 내밀어요.',150,180,25),it('opp','팔 반대로 뻗기','공중','앞다리와 반대쪽 팔을 앞으로 뻗어 균형을 잡아요.',.2,1,20)],
+  f:[it('height','공중에 오래 머물기','공중','도약 발로 바닥을 세게 차 높이 떠요.',.25,1.5,35),it('fly','힘찬 도약','공중','두 발이 모두 떠 있는 순간을 길게 만들어요.',10,50,30),it('armSwing','팔 크게 뻗기','공중','팔을 크게 뻗어 균형을 잡아요.',.2,1.2,35)],
+  pose:{s:{h:[52,24],s:[52,40],p:[50,76],a:[[62,50],[74,44]],b:[[40,52],[28,48]],l:[[66,88],[84,100]],m:[[36,92],[17,104]],g:0}}},
+ {id:'skip',n:'스킵',en:'Skipping',rec:'f',d:'한 발로 스텝 후 같은 발로 가볍게 홉, 발을 바꿔 반복해요. "스텝-홉" 리듬을 지켜요.',
+  tips:['옆에서 찍고 4번 이상 이어서 스킵해요.','팔도 다리와 엇갈려 흔들어요.'],
+  s:[it('hops','스텝-홉 리듬','이동 중','“스텝-홉”을 끊기지 않게 4번 이상 이어가요.',4,30,25),it('alt','발 번갈아 바꾸기','이동 중','홉을 한 다음엔 반대 발로 스텝해요.',70,100,25),it('thigh','무릎 들어올리기','이동 중','든 무릎을 앞으로 높이 올려요.',45,90,25),it('opp','팔다리 엇갈림','이동 중','올린 무릎과 반대쪽 팔이 앞으로 나와요.',.2,1,25)],
+  f:[it('hops','스텝-홉 리듬','이동 중','“스텝-홉”을 끊기지 않게 4번 이상 이어가요.',4,30,35),it('alt','발 번갈아 바꾸기','이동 중','홉을 한 다음엔 반대 발로 스텝해요.',70,100,35),it('kneeRise','무릎 들어올리기','이동 중','든 무릎을 앞으로 높이 올려요.',.35,1,30)],
+  pose:{s:{h:[52,22],s:[52,38],p:[50,76],a:[[44,56],[38,68]],b:[[60,54],[67,44]],l:[[64,82],[62,106]],m:[[50,108],[48,136]],g:1},f:{h:[50,22],sl:[40,38],sr:[60,38],pl:[44,76],pr:[56,76],el:[34,52],hl:[36,40],er:[66,56],hr:[66,72],kl:[44,106],fl:[44,136],kr:[58,88],fr:[58,108]}}},
+ {id:'gallop',n:'갤럽',en:'Galloping',rec:'f',d:'앞발이 계속 앞에 있고 뒷발이 앞발을 따라붙으며, 말이 달리듯 짧게 떠오르며 이동해요.',
+  tips:['옆에서 찍고 화면을 가로질러 4번 이상 갤럽해요.','앞발을 바꾸지 말고 한쪽으로 계속해요.'],
+  s:[it('lead','같은 발이 계속 앞에','이동 중','앞발을 바꾸지 말고 한쪽 발로 이끌어요.',85,100,30),it('close','뒷발이 앞발 따라붙기','이동 중','뒷발을 앞발 뒤꿈치 가까이 붙여요.',0,.3,25),it('fly','짧게 떠오르기','이동 중','뒷발이 붙는 순간 두 발이 살짝 떠요.',5,40,20),it('disp','앞으로 이동하기','이동 중','제자리에 머물지 말고 앞으로 나아가요.',1.5,30,25)],
+  f:[it('fly','짧게 떠오르기','이동 중','뒷발이 붙는 순간 두 발이 살짝 떠요.',5,40,35),it('hops','리듬 있게 이어가기','이동 중','“따-닥” 리듬으로 3번 이상 이어가요.',3,30,35),it('lean','몸 좌우로 기울지 않기','이동 중','어깨가 한쪽으로 기울지 않게 해요.',0,10,30)],
+  pose:{s:{h:[50,22],s:[50,38],p:[50,76],a:[[58,56],[65,50]],b:[[44,56],[40,68]],l:[[62,104],[71,132]],m:[[44,104],[47,132]],g:0}}},
+ {id:'side',n:'사이드스텝',en:'Side stepping',rec:'f',d:'몸은 정면을 보고 옆으로 한 발 벌리고, 다른 발을 모으며 옆으로 이동해요. 발은 교차하지 않아요.',
+  tips:['카메라를 정면에 두고 화면 가로 방향으로 이동해요.','4~5m 떨어져 좌우 이동이 모두 보이게 해요.'],
+  f:[it('lat','옆으로 이동하기','이동 중','몸이 옆으로 어깨너비 1.5배 이상 이동해요.',1.5,30,25),it('face','몸은 정면 유지','이동 중','어깨와 배꼽이 계속 앞을 보게 해요.',.55,2,25),it('nocross','발 교차하지 않기','이동 중','발을 엇갈리지 말고 벌렸다 모아요.',95,100,25),it('knee','무릎 살짝 굽히기','이동 중','무릎을 살짝 굽혀 낮은 자세로 움직여요.',140,170,25)],
+  s:[it('knee','무릎 살짝 굽히기','이동 중','무릎을 살짝 굽혀 낮은 자세로 움직여요.',140,170,50),it('lean','상체 곧게 세우기','이동 중','상체를 세우고 앞을 봐요.',0,15,50)],
+  pose:{f:{h:[50,26],sl:[40,42],sr:[60,42],pl:[44,80],pr:[56,80],el:[34,58],hl:[33,74],er:[66,58],hr:[67,74],kl:[37,110],fl:[30,140],kr:[63,110],fr:[70,140]},s:{h:[50,26],s:[50,42],p:[48,80],a:[[52,60],[54,76]],b:[[47,60],[48,76]],l:[[54,110],[50,140]],m:[[52,110],[48,140]],g:1}}},
+ {id:'slide',n:'슬라이드',en:'Sliding',rec:'f',d:'옆으로 미끄러지듯 이동해요. 발을 벌렸다 모으며, 모을 때 두 발이 살짝 떠요.',
+  tips:['카메라를 정면에 두고 화면 가로 방향으로 이동해요.','몸은 끝까지 카메라 쪽을 봐요.'],
+  f:[it('lat','옆으로 이동하기','이동 중','몸이 옆으로 어깨너비 1.5배 이상 이동해요.',1.5,30,25),it('face','몸은 정면 유지','이동 중','어깨와 배꼽이 계속 앞을 보게 해요.',.55,2,25),it('fly','짧게 떠오르기','이동 중','발을 모을 때 두 발이 살짝 떠요.',5,40,25),it('gap','발 벌렸다 모으기','이동 중','발을 크게 벌렸다가 가까이 모아요.',.5,3,25)],
+  s:[it('fly','짧게 떠오르기','이동 중','발을 모을 때 두 발이 살짝 떠요.',5,40,50),it('knee','무릎 살짝 굽히기','이동 중','무릎을 살짝 굽혀 가볍게 움직여요.',140,170,50)],
+  pose:{f:{h:[50,24],sl:[40,40],sr:[60,40],pl:[44,78],pr:[56,78],el:[29,46],hl:[17,47],er:[71,46],hr:[83,47],kl:[42,106],fl:[39,130],kr:[58,106],fr:[61,130]},s:{h:[50,24],s:[50,40],p:[49,78],a:[[52,58],[54,74]],b:[[47,58],[48,74]],l:[[53,106],[51,130]],m:[[51,106],[49,130]],g:0}}},
+ {id:'roll',n:'구르기',en:'Rolling',rec:'f',d:'몸을 공처럼 둥글게 말고 머리를 숙여 앞으로 굴러, 쪼그려 앉은 자세에서 일어나요.',
+  tips:['매트를 깔고 옆에서 찍어요.','시작 자세부터 일어설 때까지 담아요.','안전을 위해 선생님이 지켜볼 때만 해요.'],
+  s:[it('tuck','몸 둥글게 말기','회전','턱을 당기고 무릎을 가슴 쪽으로 모아요.',0,.7,25),it('sweep','끝까지 굴러 돌기','회전','멈추지 말고 한 바퀴를 다 돌아요.',300,420,25),it('invert','엉덩이가 머리 위로 넘어가기','회전','뒤통수-등 순서로 닿으며 엉덩이를 넘겨요.',.3,2,25),it('finish','일어서며 마무리','마무리','다 구른 뒤 손 짚지 않고 바르게 일어서요.',0,25,25)],
+  f:[it('tuck','몸 둥글게 말기','회전','턱을 당기고 무릎을 가슴 쪽으로 모아요.',0,.7,50),it('finish','일어서며 마무리','마무리','다 구른 뒤 바르게 일어서요.',0,25,50)],
+  pose:{s:{h:[44,126],s:[44,112],p:[62,96],a:[[38,126],[48,139]],b:[[36,124],[44,138]],l:[[50,82],[36,92]],m:[[54,84],[39,96]],g:1}}},
+ {id:'crawl',n:'기기',en:'Crawling',rec:'f',d:'손과 무릎(또는 발)으로 바닥을 짚고, 팔과 다리를 엇갈려 움직이며 앞으로 기어가요.',
+  tips:['매트 위에서 옆으로 찍어요.','카메라를 낮게(무릎 높이) 두면 더 정확해요.'],
+  s:[it('hands','손으로 바닥 짚기','이동 중','손바닥을 어깨 아래에 두고 바닥을 짚어요.',80,100,25),it('flat','몸통 수평 유지','이동 중','등을 평평하게 만들어 탁자처럼 유지해요.',60,110,25),it('oppK','팔다리 엇갈려 움직이기','이동 중','오른손이 나갈 때 왼쪽 무릎이 함께 나와요.',.3,1,25),it('disp','앞으로 나아가기','이동 중','멈추지 말고 몸통 길이 이상 앞으로 가요.',1,30,25)],
+  f:[it('hands','손으로 바닥 짚기','이동 중','손바닥을 어깨 아래에 두고 바닥을 짚어요.',80,100,50),it('lean','몸 좌우로 기울지 않기','이동 중','몸이 한쪽으로 쏠리지 않게 기어가요.',0,15,50)],
+  pose:{s:{h:[80,82],s:[70,92],p:[34,92],a:[[72,116],[74,140]],b:[[66,116],[64,140]],l:[[38,140],[14,140]],m:[[30,138],[8,138]],g:1}}}
+];
+
+/* ---------- state ---------- */
+let S=Object.assign({mode:'lesson',ok:80,mid:55,grades:[90,80,70,60],fast:false,diag:true,lvCut:[55,80],up:85,defLv:1},store.get('fms-set',{}));
+let move=MOVES[0],view='f',recs=store.get('fms-recs',[]),roster=store.get('fms-roster',[]),levels=store.get('fms-lv',{});
+let refsLocal=store.get('fms-refs',{}),refsFile={};
+let frames=null,C=null,cur=null,vidURL=null,dur=0,dl=null,refTarget=null;
+const saveS=()=>store.set('fms-set',S),saveR=()=>store.set('fms-recs',recs),saveL=()=>store.set('fms-lv',levels);
+const saveRefs=()=>{try{localStorage.setItem('fms-refs',JSON.stringify(refsLocal))}catch(e){toast('기기 저장 공간이 부족해서 시범을 저장하지 못했어요.')}};
+const getRef=id=>refsLocal[id]||refsFile[id]||null;
+
+/* levels */
+const LV=[{n:'기초',c:'#0ea5c6',w:1,tol:1.4,ref:50},{n:'발전',c:'#2457f5',w:0,tol:1,ref:40},{n:'심화',c:'#ff5a4e',w:-1,tol:.6,ref:30}];
+const lvBadge=l=>`<span class="lvb" style="background:${LV[l].c}">${LV[l].n}</span>`;
+const stuId=()=>($('#sId').value.trim()||$('#sName').value.trim());
+const lvKey=(sid,mv)=>sid?sid+'|'+mv:'';
+const curKey=()=>lvKey(stuId(),move.id);
+const curLv=()=>{const k=curKey();return k&&levels[k]?levels[k].lv:k?1:S.defLv};
+
+/* ---------- step bar ---------- */
+const setStep=n=>[...$('#steps').children].forEach((e,i)=>{e.className='step'+(i+1===n?' on':i+1<n?' done':'')});
+
+/* ---------- reference figure ---------- */
+function fig(p,front,mini){
+ const L=(a,b,w,o)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${mini?'currentColor':'var(--p)'}" stroke-width="${mini?w*1.7:w}" stroke-linecap="round" opacity="${o||1}"/>`;
+ let g='';
+ if(!front){g+=L(p.s,p.b[0],6,.45)+L(p.b[0],p.b[1],6,.45)+L(p.p,p.m[0],7,.45)+L(p.m[0],p.m[1],7,.45)+L(p.s,p.p,8)+L(p.p,p.l[0],7)+L(p.l[0],p.l[1],7)+L(p.s,p.a[0],6)+L(p.a[0],p.a[1],6)}
+ else{const ms=[(p.sl[0]+p.sr[0])/2,(p.sl[1]+p.sr[1])/2],mp=[(p.pl[0]+p.pr[0])/2,(p.pl[1]+p.pr[1])/2];g+=L(p.sl,p.sr,6)+L(p.pl,p.pr,6)+L(ms,mp,8)+L(p.sl,p.el,6)+L(p.el,p.hl,6)+L(p.sr,p.er,6)+L(p.er,p.hr,6)+L(p.pl,p.kl,7)+L(p.kl,p.fl,7)+L(p.pr,p.kr,7)+L(p.kr,p.fr,7)}
+ return mini?`<svg viewBox="0 0 100 150" aria-hidden="true">${g}<circle cx="${p.h[0]}" cy="${p.h[1]}" r="10" fill="currentColor"/></svg>`:`<svg viewBox="0 0 100 150" role="img" aria-label="기준 자세"><line x1="4" y1="144" x2="96" y2="144" stroke="var(--hot2)" stroke-width="3" stroke-linecap="round"/>${g}<circle cx="${p.h[0]}" cy="${p.h[1]}" r="9" fill="var(--hot)"/></svg>`;
+}
+const miniIcon=m=>{const r=getRef(m.id);return r&&r.icon&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.icon)?`<img src="${r.icon}" alt="">`:fig(m.pose.f||m.pose.s,!!m.pose.f,true)};
+const items=(m,v)=>m[v]||m[m.rec];
+const rng=(x,lv)=>{const u=M[x.k].u,n=NARROW[u]*LV[lv].w,open=x.hi>=29||(u==='%'&&x.hi>=100)||(u==='°'&&x.hi>=180);let lo=x.lo,hi=x.hi;
+ if(!(x.lo<=0&&u!=='r'))lo=x.lo-n;if(!open)hi=x.hi+n;if(x.lo>=0)lo=Math.max(0,lo);if(hi<=lo)hi=lo+NARROW[u];return[lo,hi]};
+const fmt=(v,u)=>!Number.isFinite(v)?'—':u==='°'?Math.round(v)+'°':u==='%'?Math.round(v)+'%':u==='회'?Math.round(v)+'회':v.toFixed(2);
+const fmtR=(x,lv)=>{const[lo,hi]=rng(x,lv),u=M[x.k].u;if(lo<=0&&u!=='r')return fmt(hi,u)+' 이하';if(hi>=29||(u==='%'&&hi>=100)||(u==='°'&&hi>=180))return fmt(lo,u)+' 이상';return fmt(lo,u)+' ~ '+fmt(hi,u)};
+
+let refAnim=null;
+function renderRef(){
+ const lv=curLv(),R=getRef(move.id);
+ $('#refTitle').innerHTML=esc(move.n)+`<small>${esc(move.en)}</small>`;
+ $('#refDesc').textContent=move.d;
+ const vt=view==='s'?'측면':'정면';
+ $('#refChip').innerHTML=`<svg class="i" style="width:15px;height:15px"><use href="#i-book"/></svg>${R&&view==='f'?'선생님 시범 · 정면 비교':'기준 자세 · '+vt+' 촬영'} · ${LV[lv].n} 단계 기준`;
+ const P=move.pose;
+ if(R){$('#figs').innerHTML=`<div class="refplay"><canvas id="refPlay"></canvas><span>선생님 시범 (반복 재생)</span></div>`;startRefAnim(R)}
+ else{stopRefAnim();$('#figs').innerHTML=['s','f'].filter(k=>P[k]&&move[k]).map(k=>`<div class="fig2 ${k===view?'on':''}"><p>${k==='s'?'측면':'정면'} 기준 자세 ${k===view?'<i>채점 기준</i>':''}</p>${fig(P[k],k==='f')}</div>`).join('')}
+ $('#refTable tbody').innerHTML=items(move,view).map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(x.ph)}</small></td><td>${esc(x.tip)}</td><td class="num"><b>${fmtR(x,lv)}</b></td><td class="num">${x.pts}</td></tr>`).join('');
+ $('#tipList').innerHTML=move.tips.concat(['카메라를 학생 정면에 고정하고 전신이 나오게 찍어요.','한 사람만 보이게, 밝은 곳에서 찍어요.','3~8초 길이를 권장해요.']).map(t=>`<li>${esc(t)}</li>`).join('');
+ $('#vSide').setAttribute('aria-pressed',view==='s');$('#vFront').setAttribute('aria-pressed',view==='f');
+ $('#vSide').disabled=!move.s;$('#vFront').disabled=!move.f;
+ $('#viewNote').innerHTML=R?`선생님 시범이 등록돼 있어요. <b>정면</b>으로 찍으면 시범과 비교해요.`:`정면 촬영을 추천해요. ${vt} 촬영은 평가 항목 ${items(move,view).length}개로 채점해요.`;
+ renderLvInfo();
+}
+function renderMoves(){
+ $('#moves').innerHTML=MOVES.map(m=>`<button class="mv" data-id="${m.id}" aria-pressed="${m===move}">${miniIcon(m)}${esc(m.n)}<small>${getRef(m.id)?'시범 있음':esc(m.en)}</small></button>`).join('');
+}
+$('#moves').addEventListener('click',e=>{const b=e.target.closest('.mv');if(!b)return;move=MOVES.find(m=>m.id===b.dataset.id);view='f';renderMoves();renderRef();if(C&&!refTarget)toast('동작을 바꿨어요. 같은 영상으로 다시 분석하려면 ‘분석하기’를 눌러요.')});
+$('#vSide').onclick=()=>{view='s';renderRef()};$('#vFront').onclick=()=>{view='f';renderRef()};
+
+/* ---------- ghost (teacher skeleton) ---------- */
+const J=[0,11,12,13,14,15,16,23,24,25,26,27,28];
+const GB=[[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10],[10,12]];
+const refIdx=(R,t)=>{const T=R.t;if(t<=0)return 0;let i=0;while(i<T.length-1&&T[i+1]<=t)i++;return i};
+const refBox=R=>{if(R._box)return R._box;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const f of R.fr)for(let k=0;k<13;k++){const x=f[0]+f[2+2*k],y=f[1]+f[3+2*k];a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}c-=.3;return R._box=[a,b,c,d]};
+function drawSkel(g,pts,s,col,w,glow){
+ g.save();g.lineCap='round';g.lineJoin='round';
+ if(glow){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8}
+ g.strokeStyle=col;g.lineWidth=w;
+ for(const[a,b]of GB){g.beginPath();g.moveTo(pts[a][0],pts[a][1]);g.lineTo(pts[b][0],pts[b][1]);g.stroke()}
+ const sh=[(pts[1][0]+pts[2][0])/2,(pts[1][1]+pts[2][1])/2];g.beginPath();g.moveTo(sh[0],sh[1]);g.lineTo(pts[0][0],pts[0][1]+s*.12);g.stroke();
+ g.fillStyle=col;for(let k=1;k<13;k++){g.beginPath();g.arc(pts[k][0],pts[k][1],w*.75,0,7);g.fill()}
+ g.beginPath();g.arc(pts[0][0],pts[0][1],Math.max(6,s*.17),0,7);g.lineWidth=w;g.stroke();
+ g.restore();
+}
+function drawGhostFit(cvs,R,t,alpha){
+ const r=cvs.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;
+ const cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(cvs.width!==cw||cvs.height!==ch){cvs.width=cw;cvs.height=ch}
+ const g=cvs.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
+ const[a,b,c,d]=refBox(R),W=r.width,H=r.height,s=Math.min(.84*H/(d-c),.9*W/(b-a)),cx=(a+b)/2,cy=(c+d)/2;
+ const f=R.fr[refIdx(R,t)],pts=[];for(let k=0;k<13;k++)pts.push([W/2+(f[0]+f[2+2*k]-cx)*s,H/2+(f[1]+f[3+2*k]-cy)*s]);
+ g.globalAlpha=alpha||1;drawSkel(g,pts,s,'#fff',Math.max(3,s*.06),true);
+}
+function startRefAnim(R){stopRefAnim();const t0=performance.now(),run=()=>{const c=$('#refPlay');if(!c){refAnim=null;return}const t=((performance.now()-t0)/1000)%(R.dur+.8);drawGhostFit(c,R,Math.min(t,R.dur));refAnim=requestAnimationFrame(run)};refAnim=requestAnimationFrame(run)}
+function stopRefAnim(){if(refAnim)cancelAnimationFrame(refAnim);refAnim=null}
+
+/* ---------- mode & student ---------- */
+function renderMode(){
+ const ev=S.mode==='eval';
+ $('#bMode .t').textContent=ev?'수행평가 모드':'수업 모드';$('#bMode').classList.toggle('on',ev);
+ $('#modeChip').textContent=ev?'수행평가 모드':'체육수업 모드';$('#modeChip').classList.toggle('eval',ev);
+ $('#stuHint').textContent=ev?'필수':'넣으면 진단·성장 기록';
+ renderRecs();
+}
+function renderLvInfo(){
+ const k=curKey(),L=k&&levels[k];
+ $('#lvInfo').innerHTML=!k?`<span class="note" style="margin:0">이름이나 학번을 넣으면 첫 촬영으로 단계를 진단해요</span>`:L?`${move.n} ${lvBadge(L.lv)} <span class="note" style="margin:0">진단 ${L.diag}점</span>`:`${move.n} <b style="color:var(--hot)">첫 촬영 = 진단</b>`;
+ $('#bLv').classList.toggle('hidden',!k);
+}
+$('#bMode').onclick=()=>{S.mode=S.mode==='eval'?'lesson':'eval';saveS();renderMode();toast(S.mode==='eval'?'수행평가 모드: 학생별로 기록하고 최고점을 반영해요.':'수업 모드: 연습 기록과 성장을 쌓아요.')};
+$('#bLv').onclick=()=>{const k=curKey();if(!k)return;const L=levels[k]||{lv:1,diag:'-',date:today(),hist:[]};L.lv=(L.lv+1)%3;L.hist.push({date:today(),lv:L.lv,why:'선생님 변경'});levels[k]=L;saveL();renderRef();toast(`${move.n} 단계를 ‘${LV[L.lv].n}’(으)로 바꿨어요.`)};
+$('#sDate').value=today();
+{const st=store.get('fms-stu',null);if(st){$('#sId').value=st.sid||'';$('#sName').value=st.name||''}}
+const saveStu=()=>{store.set('fms-stu',{sid:$('#sId').value.trim(),name:$('#sName').value.trim()});renderLvInfo();renderRef()};
+
+/* ---------- roster ---------- */
+function parseRoster(txt){
+ const out=[];
+ for(const line of txt.split(/\r?\n/)){
+  const p=line.split(/[\t,;]+|\s{2,}/).map(s=>s.trim()).filter(Boolean);
+  const q=p.length>=2?p:line.trim().split(/\s+/);
+  if(q.length>=4&&/^\d+$/.test(q[0])&&/^\d+$/.test(q[1])&&/^\d+$/.test(q[2]))out.push({id:q[0]+q[1].padStart(2,'0')+q[2].padStart(2,'0'),name:q.slice(3).join(' ')});
+  else if(q.length>=2&&/^\d+$/.test(q[0]))out.push({id:q[0],name:q.slice(1).join(' ')});
+ }
+ return out;
+}
+function renderRoster(){$('#rosterList').innerHTML=roster.map(r=>`<option value="${esc(r.name)}">${esc(r.id)}</option>`).join('')}
+$('#bRoster').onclick=()=>{$('#rosText').value=roster.map(r=>r.id+', '+r.name).join('\n');$('#rosMsg').textContent=roster.length?`지금 ${roster.length}명이 저장돼 있어요.`:'';openD('#dRoster')};
+$('#bRosSave').onclick=()=>{roster=parseRoster($('#rosText').value);store.set('fms-roster',roster);renderRoster();closeD();toast(`명단 ${roster.length}명을 저장했어요.`)};
+$('#rosText').addEventListener('input',()=>{$('#rosMsg').textContent=`읽은 학생: ${parseRoster($('#rosText').value).length}명`});
+$('#fRos').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  if(/\.xlsx?$/i.test(f.name)){
+   $('#rosMsg').textContent='엑셀 파일 읽는 중…';
+   if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+   const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+   $('#rosText').value=rows.map(r=>r.join('\t')).join('\n');
+  }else $('#rosText').value=await f.text();
+  $('#rosMsg').textContent=`읽은 학생: ${parseRoster($('#rosText').value).length}명 · ‘명단 저장’을 눌러 주세요.`;
+ }catch(err){$('#rosMsg').textContent='파일을 읽지 못했어요. 엑셀에서 복사해 붙여 넣어 주세요.'}
+};
+$('#bRosTpl').onclick=()=>saveFile('학생명단_양식.csv','﻿학년,반,번호,이름\n3,2,1,김하늘\n3,2,2,이바다\n','text/csv');
+const fillName=()=>{const r=roster.find(r=>r.id===$('#sId').value.trim());if(r)$('#sName').value=r.name};
+const fillId=()=>{const r=roster.find(r=>r.name===$('#sName').value.trim());if(r&&!$('#sId').value)$('#sId').value=r.id};
+$('#sId').addEventListener('input',()=>{fillName();saveStu()});$('#sName').addEventListener('change',()=>{fillId();saveStu()});$('#sName').addEventListener('input',saveStu);
+const nextStudent=()=>{const id=$('#sId').value.trim();const i=roster.findIndex(r=>r.id===id);
+ if(i>=0&&roster[i+1]){$('#sId').value=roster[i+1].id;$('#sName').value=roster[i+1].name}
+ else if(/^\d+$/.test(id)){$('#sId').value=String(+id+1).padStart(id.length,'0');$('#sName').value='';fillName()}
+ saveStu();
+};
+$('#sName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextStudent();toast('다음 번호로 넘어갔어요.')}});
+
+/* ---------- dialogs ---------- */
+let lastFocus=null;
+function openD(id){lastFocus=document.activeElement;$(id).classList.remove('hidden');const b=$(id).querySelector('[data-close],.btn');b&&b.focus()}
+function closeD(){if(!$('#dCam').classList.contains('hidden'))camStop();document.querySelectorAll('.dlg').forEach(d=>d.classList.add('hidden'));lastFocus&&lastFocus.focus&&lastFocus.focus()}
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))closeD()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+$('#bHelp').onclick=()=>openD('#dHelp');
+const setDef=l=>[...$('#cDef').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===l));
+$('#cDef').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDef(+b.dataset.l)});
+$('#bSet').onclick=()=>{$('#cOk').value=S.ok;$('#cMid').value=S.mid;$('#cGrades').value=S.grades.join(',');$('#cFast').checked=S.fast;$('#cDiag').checked=S.diag;$('#cL1').value=S.lvCut[0];$('#cL2').value=S.lvCut[1];$('#cUp').value=S.up;setDef(S.defLv);openD('#dSet')};
+$('#bSetSave').onclick=()=>{
+ const ok=+$('#cOk').value,md=+$('#cMid').value,gr=$('#cGrades').value.split(/[ ,]+/).map(Number).filter(Number.isFinite).slice(0,4);
+ const l1=+$('#cL1').value,l2=+$('#cL2').value,up=+$('#cUp').value;
+ if(!(ok>md&&md>=0&&ok<=100)||gr.length!==4){toast('일치 기준은 부분 일치보다 크고, 등급 구간은 숫자 4개여야 해요.');return}
+ if(!(l1>0&&l2>l1&&l2<=100&&up>0&&up<=100)){toast('단계 점수는 발전 < 심화 순서로, 1~100 사이로 넣어 주세요.');return}
+ S.ok=ok;S.mid=md;S.grades=gr.sort((a,b)=>b-a);S.diag=$('#cDiag').checked;S.lvCut=[l1,l2];S.up=up;
+ S.defLv=+([...$('#cDef').children].find(b=>b.getAttribute('aria-pressed')==='true')||{dataset:{l:1}}).dataset.l;
+ const fastChanged=S.fast!==$('#cFast').checked;S.fast=$('#cFast').checked;saveS();closeD();renderRef();
+ if(fastChanged&&pose)pose.setOptions({modelComplexity:S.fast?0:1});
+ if(C&&cur)score('update');toast('채점 기준을 저장했어요.');
+};
+if(!store.get('fms-seen',false)){openD('#dHelp');store.set('fms-seen',true)}
+
+/* ---------- video load & trim ---------- */
+const vid=$('#vid'),cv=$('#cv');
+function loadVideo(f){
+ if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);
+ frames=null;C=null;cur=null;$('#resCard').classList.add('hidden');
+ vid.src=vidURL;$('#vidCard').classList.remove('hidden');$('#trim').classList.remove('hidden');$('#vidTitle').textContent=(refTarget?'시범 영상 · ':'내 영상 · ')+mvName(refTarget||move.id);
+ setStep(2);
+ vid.onloadedmetadata=()=>{if(!Number.isFinite(vid.duration)){const h=()=>{if(Number.isFinite(vid.duration)){vid.removeEventListener('durationchange',h);vid.currentTime=0;setup()}};vid.addEventListener('durationchange',h);vid.currentTime=1e7;return}setup()};
+ const setup=()=>{dur=vid.duration||0;if(!Number.isFinite(dur))dur=30;['#tA','#tB'].forEach(s=>$(s).max=dur.toFixed(1));$('#tA').value=0;$('#tB').value=Math.min(dur,10).toFixed(1);showTrim();
+  const r=vid.videoWidth/vid.videoHeight;if(r)$('.vbox').style.aspectRatio=Math.max(.56,Math.min(2,r));drawOverlay()};
+ vid.onerror=()=>toast('이 영상 형식은 재생할 수 없어요. mp4로 저장해서 다시 불러와 주세요.');
+ goTo($('#vidCard'));
+}
+['#fCam','#fSelf','#fLoad'].forEach(s=>$(s).onchange=e=>{loadVideo(e.target.files[0]);e.target.value=''});
+
+/* ---------- camera ---------- */
+let camStream=null,camFacing='environment',camRecd=null,camChunks=[],camT0=0,camTick=null,camCdT=null,camG=null,camLoop=0;
+function camStop(){clearInterval(camTick);clearTimeout(camCdT);camCdT=null;cancelAnimationFrame(camLoop);camLoop=0;if(camRecd&&camRecd.state!=='inactive'){camRecd.onstop=null;camRecd.stop()}camRecd=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#camRec').classList.add('hidden');$('#camCd').textContent='';$('#bCamRec .t').textContent='● 녹화 시작'}
+async function camStart(){
+ if(camStream)camStream.getTracks().forEach(t=>t.stop());
+ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:1280},height:{ideal:720}},audio:false});
+ $('#camV').srcObject=camStream;$('#camBox').classList.toggle('mirror',camFacing==='user');
+}
+function ghostLoop(){
+ if(!camStream){camLoop=0;return}
+ const c=$('#camG');
+ if(camG){const t=camRecd&&camRecd.state==='recording'?(performance.now()-camT0)/1000:0;drawGhostFit(c,camG,Math.min(t,camG.dur),.95)}
+ else{const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height)}
+ camLoop=requestAnimationFrame(ghostLoop);
+}
+async function openCamera(facing,fallback){
+ camFacing=facing;
+ try{
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))throw new Error('unsupported');
+  await camStart();
+  camG=!refTarget&&view==='f'?getRef(move.id):null;
+  $('#camGuide').classList.toggle('hidden',!!camG);$('#camTip').classList.toggle('hidden',!camG);
+  $('#hCam').textContent=refTarget?'시범 촬영 · '+mvName(refTarget):camG?'시범 따라 하기 · '+move.n:'촬영하기';
+  openD('#dCam');cancelAnimationFrame(camLoop);camLoop=requestAnimationFrame(ghostLoop);
+ }catch(err){
+  camStop();
+  try{$(fallback).click()}catch(e){}
+  toast('이 화면에서는 카메라를 바로 켤 수 없어요. 휴대폰·태블릿은 열린 창에서 ‘동영상 촬영’을 고르고, PC는 찍어 둔 영상을 골라 주세요.');
+ }
+}
+$('#bCam').onclick=()=>openCamera('environment','#fCam');
+$('#bSelf').onclick=()=>openCamera('user','#fSelf');
+$('#bCamClose').onclick=()=>{camStop();closeD()};
+$('#bCamFlip').onclick=async()=>{if(camRecd||camCdT)return;camFacing=camFacing==='user'?'environment':'user';try{await camStart()}catch(e){toast('다른 카메라를 찾지 못했어요.');camFacing=camFacing==='user'?'environment':'user';camStart().catch(()=>{})}};
+$('#bCamRec').onclick=()=>{
+ if(camRecd){camRecd.stop();return}
+ if(camCdT){clearTimeout(camCdT);camCdT=null;$('#camCd').textContent='';$('#bCamRec .t').textContent='● 녹화 시작';return}
+ let n=3;$('#camCd').textContent=n;$('#bCamRec .t').textContent='취소';
+ const tick=()=>{n--;if(n>0){$('#camCd').textContent=n;camCdT=setTimeout(tick,1000)}else{camCdT=null;$('#camCd').textContent='';begin()}};
+ camCdT=setTimeout(tick,1000);
+};
+function begin(){
+ const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+ const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+ camChunks=[];camRecd=new MediaRecorder(camStream,mt?{mimeType:mt}:undefined);
+ camRecd.ondataavailable=e=>{if(e.data&&e.data.size)camChunks.push(e.data)};
+ camRecd.onstop=()=>{const type=camRecd?camRecd.mimeType||mt||'video/webm':'video/webm';const blob=new Blob(camChunks,{type});camRecd=null;camStop();closeD();
+  if(!blob.size){toast('녹화된 영상이 없어요. 다시 찍어 주세요.');return}
+  loadVideo(new File([blob],'촬영_'+Date.now()+(type.includes('mp4')?'.mp4':'.webm'),{type}));toast('촬영한 영상을 불러왔어요. 동작 구간을 맞추고 분석해요.')};
+ camRecd.start(250);camT0=performance.now();$('#camRec').classList.remove('hidden');$('#bCamRec .t').textContent='■ 녹화 멈추기';
+ const lim=camG?Math.min(20,camG.dur+1.5):15;
+ camTick=setInterval(()=>{const s=(performance.now()-camT0)/1000;$('#camRec').textContent='● REC '+s.toFixed(1)+'초';if(s>=lim&&camRecd&&camRecd.state==='recording')camRecd.stop()},100);
+}
+function showTrim(){let a=+$('#tA').value,b=+$('#tB').value;if(b<a+.5){if(document.activeElement===$('#tA'))a=Math.max(0,b-.5);else b=Math.min(dur,a+.5);$('#tA').value=a;$('#tB').value=b}$('#tAv').textContent=a.toFixed(1)+'초';$('#tBv').textContent=b.toFixed(1)+'초';$('#bAnalyze .t').textContent=refTarget?'시범으로 등록하기':(a>0||b<dur-.05)?'자르고 분석하기':'바로 분석하기'}
+$('#tA').oninput=()=>{showTrim();vid.currentTime=+$('#tA').value};$('#tB').oninput=()=>{showTrim();vid.currentTime=+$('#tB').value};
+$('#bSetA').onclick=()=>{$('#tA').value=vid.currentTime.toFixed(1);showTrim()};$('#bSetB').onclick=()=>{$('#tB').value=vid.currentTime.toFixed(1);showTrim()};
+
+/* ---------- pose model ---------- */
+let pose=null,resolveR=null;
+function busy(on,t,s,p){$('#busy').classList.toggle('hidden',!on);if(t)$('#busyT').textContent=t;$('#busyS').textContent=s||'';if(p!=null)$('#busyBar').style.width=p+'%'}
+async function getPose(){
+ if(pose)return pose;
+ busy(true,'자세 인식 모델 불러오는 중…','처음 한 번만 받아요 (약 10MB)',5);
+ if(!window.Pose)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='pose/pose.js';s.onload=ok;s.onerror=()=>no(new Error('pose.js'));document.head.appendChild(s)});
+ const p=new window.Pose({locateFile:f=>'pose/'+f+(/\.(js|wasm)$/.test(f)?'':'.wasm')});
+ p.setOptions({modelComplexity:S.fast?0:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+ p.onResults(r=>{if(resolveR){const f=resolveR;resolveR=null;f(r)}});
+ await p.initialize();pose=p;return p;
+}
+const seek=t=>new Promise(ok=>{const h=()=>{vid.removeEventListener('seeked',h);ok()};vid.addEventListener('seeked',h);vid.currentTime=t;setTimeout(h,1500)});
+async function analyze(){
+ if(!vid.src){toast('먼저 영상을 찍거나 불러와 주세요.');return}
+ if(!refTarget&&S.mode==='eval'&&!stuId()){toast('수행평가 모드에서는 학번이나 이름을 먼저 넣어 주세요.');$('#sId').focus();goTo($('#stuBox'));return}
+ const a=+$('#tA').value,b=+$('#tB').value;
+ $('#bAnalyze').disabled=true;vid.pause();setStep(3);
+ try{
+  const p=await getPose();p.reset&&p.reset();
+  const step=Math.max(1/12,(b-a)/150),W=vid.videoWidth,H=vid.videoHeight,out=[];
+  for(let t=a,i=0;t<=b+1e-6;t+=step,i++){
+   const n=Math.floor((b-a)/step)+1;busy(true,refTarget?'시범 동작 읽는 중…':'동작 분석 중…',`관절 위치를 찾고 있어요 (${i+1}/${n})`,10+90*i/n);
+   await seek(t);
+   const r=await new Promise(ok=>{resolveR=ok;p.send({image:vid}).catch(()=>{resolveR=null;ok({})})});
+   const lm=r.poseLandmarks;
+   out.push({t,lm:lm?lm.map(q=>({x:q.x*W,y:q.y*H,v:q.visibility??1})):null});
+  }
+  busy(false);frames=out;C=context(out);
+  if(!C){toast('사람을 충분히 찾지 못했어요. 전신이 나오게, 밝은 곳에서 다시 찍어 주세요.');setStep(2);return}
+  if(refTarget){await makeRef(refTarget);return}
+  score('new');
+ }catch(err){console.error('pose',err);busy(false);toast('자세 인식 모델을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');setStep(2)}
+ finally{$('#bAnalyze').disabled=false}
+}
+$('#bAnalyze').onclick=analyze;
+
+/* ---------- context ---------- */
+function context(fr){
+ const F=fr.filter(f=>f.lm&&mean([11,12,23,24].map(i=>f.lm[i].v))>.4).map(f=>{const L=f.lm,sh=mid(L[11],L[12]),hp=mid(L[23],L[24]);
+  return{t:f.t,L,sh,hp,torso:dist(sh,hp),shw:dist(L[11],L[12]),kL:ang(L[23],L[25],L[27]),kR:ang(L[24],L[26],L[28]),eL:ang(L[11],L[13],L[15]),eR:ang(L[12],L[14],L[16]),
+   lean:deg(Math.atan2(Math.abs(sh.x-hp.x),hp.y-sh.y)),tr:Math.atan2(sh.y-hp.y,sh.x-hp.x),
+   thL:deg(Math.atan2(Math.abs(L[25].x-L[23].x),L[25].y-L[23].y)),thR:deg(Math.atan2(Math.abs(L[26].x-L[24].x),L[26].y-L[24].y))}});
+ if(F.length<8)return null;
+ const T=med(F.map(f=>f.torso))||1,base=pct(F.map(f=>Math.max(f.L[27].y,f.L[28].y)),.9);
+ const thM=med(F.map(f=>(dist(f.L[23],f.L[25])+dist(f.L[24],f.L[26]))/2))||T;
+ F.forEach(f=>{f.h=(base-Math.max(f.L[27].y,f.L[28].y))/T;f.fly=f.h>.12;f.hipH=(base-f.hp.y)/T;f.ad=(f.L[27].y-f.L[28].y)/T;f.ax=(f.L[27].x-f.L[28].x)/T;f.rise=Math.max(1-(f.L[25].y-f.L[23].y)/thM,1-(f.L[26].y-f.L[24].y)/thM)});
+ const k=Math.min(3,F.length>>2),x0=mean(F.slice(0,k).map(f=>f.hp.x)),x1=mean(F.slice(-k).map(f=>f.hp.x));
+ const hh=F.map(f=>f.hipH),pk=[];
+ for(let i=1;i<hh.length-1;i++){if(hh[i]>=hh[i-1]&&hh[i]>hh[i+1]){let lo=hh[i],ro=hh[i];for(let j=i;j>=Math.max(0,i-8);j--)lo=Math.min(lo,hh[j]);for(let j=i;j<=Math.min(hh.length-1,i+8);j++)ro=Math.min(ro,hh[j]);if(hh[i]-Math.max(lo,ro)>.06)pk.push(i)}}
+ return{F,T,base,pk,dir:Math.sign(x1-x0)||1,disp:Math.abs(x1-x0)/T,dispX:Math.abs(x1-x0),shw:med(F.map(f=>f.shw))||T,n:fr.length};
+}
+
+/* ---------- teacher reference ---------- */
+const r3=v=>Math.round(v*1000)/1000;
+function seqOf(F,T){const h0=F[0].hp;return F.map(f=>{const a=[r3((f.hp.x-h0.x)/T),r3((f.hp.y-h0.y)/T)];for(const i of J)a.push(r3((f.L[i].x-f.hp.x)/T),r3((f.L[i].y-f.hp.y)/T));return a})}
+async function makeRef(id){
+ const F=C.F,T=C.T,fr=seqOf(F,T),t0=F[0].t;
+ let k=0,best=-1;F.forEach((f,i)=>{let s=0;for(const j of[13,14,15,16,25,26,27,28])s+=dist(f.L[j],f.hp);if(s>best){best=s;k=i}});
+ await seek(F[k].t);
+ let icon='';
+ try{
+  const f=F[k],xs=J.map(i=>f.L[i].x),ys=J.map(i=>f.L[i].y);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)-T*.45,y1=Math.max(...ys)+T*.15;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;let h=(y1-y0)*1.1,w=h*.8;if((x1-x0)*1.15>w){w=(x1-x0)*1.15;h=w/.8}
+  const c=document.createElement('canvas');c.width=96;c.height=120;const g=c.getContext('2d'),sc=96/w,ox=cx-w/2,oy=cy-h/2;
+  g.drawImage(vid,ox,oy,w,h,0,0,96,120);g.fillStyle='rgba(10,20,60,.35)';g.fillRect(0,0,96,120);
+  drawSkel(g,J.map(i=>[(f.L[i].x-ox)*sc,(f.L[i].y-oy)*sc]),T*sc,'#fff',2.4,true);
+  icon=c.toDataURL('image/jpeg',.72);
+ }catch(e){icon=''}
+ refsLocal[id]={v:1,move:id,date:today(),dur:r3(F[F.length-1].t-t0),t:F.map(f=>r3(f.t-t0)),fr,icon};
+ saveRefs();const nm=mvName(id);refTarget=null;$('#refBan').classList.add('hidden');showTrim();
+ if(move.id!==id)move=MOVES.find(m=>m.id===id)||move;view='f';
+ renderMoves();renderRef();renderRefList();setStep(1);
+ toast(`${nm} 시범을 등록했어요. 학생들이 촬영하면 흰 선으로 따라 할 수 있어요.`);goTo($('#refCard'));
+}
+function startRefFor(id){refTarget=id;move=MOVES.find(m=>m.id===id)||move;view='f';renderMoves();renderRef();$('#refBan').classList.remove('hidden');$('#refBanT').textContent=`시범 영상 등록 중 · ${mvName(id)} (정면)`;showTrim()}
+$('#bRefCancel').onclick=()=>{refTarget=null;$('#refBan').classList.add('hidden');showTrim();$('#vidTitle').textContent='내 영상 · '+move.n;toast('시범 등록을 취소했어요.')};
+function renderRefList(){
+ $('#refList').innerHTML=MOVES.map(m=>{const R=getRef(m.id),loc=!!refsLocal[m.id];return`<div class="rrow"><div class="ic">${R&&R.icon&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(R.icon)?`<img src="${R.icon}" alt="">`:fig(m.pose.f||m.pose.s,!!m.pose.f,true)}</div><div><b>${esc(m.n)}</b><small>${R?`등록됨 · ${Number(R.dur).toFixed(1)}초 · ${esc(R.date||'')}${loc?'':' · 파일'}`:'아직 없음'}</small></div><div class="acts"><button class="btn small" data-up="${m.id}"><svg class="i"><use href="#i-up"/></svg>${R?'바꾸기':'올리기'}</button>${loc?`<button class="x" data-rdel="${m.id}" aria-label="${esc(m.n)} 시범 지우기"><svg class="i" style="width:18px;height:18px"><use href="#i-trash"/></svg></button>`:''}</div></div>`}).join('');
+}
+let refPick=null;
+$('#refList').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-rdel]');
+ if(u){refPick=u.dataset.up;$('#fRefVid').click()}
+ if(d){if(d.dataset.sure){delete refsLocal[d.dataset.rdel];saveRefs();renderRefList();renderMoves();renderRef();toast('시범을 지웠어요.')}else{d.dataset.sure=1;d.style.color='var(--bad)';toast('한 번 더 누르면 지워요.');setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.style.color=''}},3000)}}});
+$('#fRefVid').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!refPick)return;startRefFor(refPick);closeD();loadVideo(f);toast('시범 동작 구간을 맞추고 ‘시범으로 등록하기’를 눌러요.')};
+$('#bRef').onclick=()=>{renderRefList();openD('#dRef')};
+$('#bMakeRef').onclick=async()=>{if(!C)return;const id=move.id;refTarget=id;await makeRef(id)};
+$('#bRefExp').onclick=()=>{const all=Object.assign({},refsFile,refsLocal);const n=Object.keys(all).length;if(!n){toast('내보낼 시범이 없어요.');return}const out={};for(const[k,v]of Object.entries(all)){const{_box,...rest}=v;out[k]=rest}saveFile('refs.json',JSON.stringify(out),'application/json')};
+const validRef=r=>r&&Array.isArray(r.fr)&&Array.isArray(r.t)&&r.fr.length>3&&r.fr.length===r.t.length&&r.fr.every(a=>Array.isArray(a)&&a.length===28&&a.every(Number.isFinite))&&Number.isFinite(+r.dur);
+const cleanRefs=d=>{const o={};if(d&&typeof d==='object')for(const m of MOVES)if(validRef(d[m.id]))o[m.id]={v:1,move:m.id,date:String(d[m.id].date||'').slice(0,10),dur:+d[m.id].dur,t:d[m.id].t,fr:d[m.id].fr,icon:typeof d[m.id].icon==='string'?d[m.id].icon:''};return o};
+$('#fRefImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=cleanRefs(JSON.parse(await f.text()));const n=Object.keys(o).length;if(!n)throw 0;Object.assign(refsLocal,o);saveRefs();renderRefList();renderMoves();renderRef();toast(`시범 ${n}개를 불러왔어요.`)}catch(err){toast('시범 파일을 읽지 못했어요.')}};
+
+/* ---------- compare with teacher (DTW) ---------- */
+const AT=[[1,3,5],[2,4,6],[7,1,3],[8,2,4],[1,7,9],[2,8,10],[7,9,11],[8,10,12]];
+const AN=['왼쪽 팔꿈치','오른쪽 팔꿈치','왼팔','오른팔','왼쪽 엉덩이','오른쪽 엉덩이','왼쪽 무릎','오른쪽 무릎'];
+const SW=[1,0,3,2,5,4,7,6];
+function featOf(a){const P=k=>({x:a[2+2*k],y:a[3+2*k]});const v=AT.map(([p,q,r])=>ang(P(p),P(q),P(r)));const sh=mid(P(1),P(2)),hp=mid(P(7),P(8));v.push(deg(Math.atan2(Math.abs(sh.x-hp.x),hp.y-sh.y)));v.push(a[1]);return v}
+const resample=(n,m)=>{if(n<=m)return[...Array(n).keys()];return[...Array(m)].map((_,i)=>Math.round(i*(n-1)/(m-1)))};
+function dtw(A,B){
+ const n=A.length,m=B.length,INF=1e18,D=new Float64Array((n+1)*(m+1)).fill(INF);D[0]=0;
+ const cost=(a,b)=>{let s=0,c=0;for(let k=0;k<8;k++){const d=Math.abs(a[k]-b[k]);if(Number.isFinite(d)){s+=d;c++}}const l=Math.abs(a[8]-b[8]);return(c?s/c:90)+(Number.isFinite(l)?l*.5:0)};
+ for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=cost(A[i-1],B[j-1]);D[i*(m+1)+j]=c+Math.min(D[(i-1)*(m+1)+j],D[i*(m+1)+j-1],D[(i-1)*(m+1)+j-1])}
+ const path=[];let i=n,j=m;while(i>0&&j>0){path.push([i-1,j-1]);const a=D[(i-1)*(m+1)+j-1],b=D[(i-1)*(m+1)+j],c=D[i*(m+1)+j-1];if(a<=b&&a<=c){i--;j--}else if(b<=c)i--;else j--}
+ path.reverse();return{path,cost:D[n*(m+1)+m]/path.length};
+}
+function compare(R,lv){
+ const sSeq=seqOf(C.F,C.T),si=resample(sSeq.length,80),ti=resample(R.fr.length,80);
+ const SA=si.map(i=>featOf(sSeq[i])),TA0=ti.map(i=>featOf(R.fr[i])),TA1=TA0.map(v=>SW.map(k=>v[k]).concat([v[8],v[9]]));
+ const r0=dtw(SA,TA0),r1=dtw(SA,TA1),sw=r1.cost<r0.cost,res=sw?r1:r0,TA=sw?TA1:TA0;
+ const diffs=AT.map(()=>[]),lean=[],hs=[],ht=[];
+ for(const[i,j]of res.path){for(let k=0;k<8;k++){const d=SA[i][k]-TA[j][k];if(Number.isFinite(d))diffs[k].push(d)}const l=SA[i][8]-TA[j][8];if(Number.isFinite(l))lean.push(l);hs.push(SA[i][9]);ht.push(TA[j][9])}
+ const mabs=a=>a.length?mean(a.map(Math.abs)):90,tol=LV[lv].ref;
+ const arms=mean([0,1,2,3].map(k=>mabs(diffs[k]))),legs=mean([4,5,6,7].map(k=>mabs(diffs[k]))),trunk=mabs(lean);
+ const amp=a=>pct(a,.9)-pct(a,.1),as=amp(hs),at=amp(ht),ratio=Math.max(as,at)>.02?Math.min(as,at)/Math.max(as,at):1;
+ const rh=clamp01(.5*Math.max(0,corr(hs,ht))+.5*ratio);
+ const part={arms:Math.round(100*clamp01(1-arms/tol)),legs:Math.round(100*clamp01(1-legs/tol)),trunk:Math.round(100*clamp01(1-trunk/(tol*.5))),rhythm:Math.round(100*rh)};
+ const score=Math.round(.3*part.arms+.4*part.legs+.1*part.trunk+.2*part.rhythm);
+ const sg=diffs.map((d,k)=>({k,m:d.length?mean(d):0})).filter(o=>Math.abs(o.m)>=12).sort((a,b)=>Math.abs(b.m)-Math.abs(a.m)).slice(0,3);
+ const tips=sg.map(({k,m})=>{const n=AN[k],v=Math.round(Math.abs(m));
+  if(k<2)return m>0?`${n}를 선생님보다 덜 굽혀요 (약 ${v}°) — 조금 더 접어 보세요.`:`${n}를 선생님보다 많이 굽혀요 (약 ${v}°) — 조금 더 펴 보세요.`;
+  if(k<4)return m<0?`${n}을 선생님만큼 크게 들어 올려요 (약 ${v}° 부족).`:`${n}을 선생님보다 높이 들어요 (약 ${v}°).`;
+  if(k<6)return m>0?`${n.replace('엉덩이','다리')}를 선생님만큼 앞으로 들어 올려요 (약 ${v}° 부족).`:`${n.replace('엉덩이','다리')}를 선생님보다 많이 들어요 (약 ${v}°).`;
+  return m>0?`${n}을 선생님처럼 더 굽혀요 (약 ${v}°).`:`${n}을 조금 더 펴요 (약 ${v}°).`});
+ if(!tips.length&&Math.min(part.arms,part.legs)<S.ok){const ab=diffs.map((d,k)=>({k,v:d.length?mean(d.map(Math.abs)):0})).sort((a,b)=>b.v-a.v)[0];if(ab&&ab.v>=10)tips.push(`${AN[ab.k]} 움직임이 선생님과 달라요 (평균 ${Math.round(ab.v)}° 차이). 흰 선을 보며 타이밍과 크기를 맞춰 봐요.`)}
+ if(part.rhythm<60)tips.push(as<at?'몸을 선생님처럼 더 힘차게 위아래로 움직여요.':'몸이 너무 많이 들썩여요. 선생님처럼 리듬을 맞춰요.');
+ const map=new Array(C.F.length).fill(0);for(const[i,j]of res.path){const fi=si[i],tj=ti[j];const to=i+1<si.length?si[i+1]:C.F.length;for(let q=fi;q<to;q++)map[q]=tj}
+ return{score,part,tips,sw,map};
+}
+
+/* ---------- scoring ---------- */
+const gradeOf=s=>{const g=S.grades;return s>=g[0]?'A':s>=g[1]?'B':s>=g[2]?'C':s>=g[3]?'D':'E'};
+const GT={A:'매우 잘함',B:'잘함',C:'보통',D:'노력 중',E:'노력 요함'};
+const itemScore=(x,v,lv)=>{if(!Number.isFinite(v))return 0;const[lo,hi]=rng(x,lv);const u=M[x.k].u,tol=TOL[u]*LV[lv].tol;const d=v<lo?lo-v:v>hi?v-hi:0;return clamp01(1-d/tol)};
+function score(kind){
+ const fresh=kind==='new',key=curKey();
+ const diag=fresh?!!(S.diag&&key&&!levels[key]):cur&&cur.diag;
+ const lv=fresh?(diag?1:curLv()):cur?cur.lv:curLv();
+ const list=items(move,view);
+ const prev=cur&&!fresh&&cur.move===move.id&&cur.view===view?cur.ovr:{};
+ const rows=list.map(x=>{const v=M[x.k].f(C);const s=itemScore(x,v,lv);const o=prev[x.k];const pc=o==='ok'?100:o==='bad'?0:Math.round(s*100);return{x,v,pc,o,pts:Math.round(x.pts*pc/100)}});
+ const item=Math.round(rows.reduce((a,r)=>a+r.pts,0)*100/rows.reduce((a,r)=>a+r.x.pts,0));
+ const R=view==='f'?getRef(move.id):null,cmp=R?compare(R,lv):null;
+ const tot=cmp?cmp.score:item;
+ cur={move:move.id,view,ovr:prev,rows,item,cmp,tot,grade:gradeOf(tot),lv,diag,key,recId:cur&&!fresh?cur.recId:null,ev:fresh?null:cur&&cur.ev};
+ if(fresh&&key){
+  if(diag){const nl=tot>=S.lvCut[1]?2:tot>=S.lvCut[0]?1:0;levels[key]={lv:nl,diag:tot,date:today(),hist:[{date:today(),lv:nl,why:'진단'}]};cur.ev={t:'diag',lv:nl};saveL()}
+  else if(levels[key]&&tot>=S.up&&levels[key].lv<2){const L=levels[key];L.lv++;L.hist.push({date:today(),lv:L.lv,why:'승급'});cur.ev={t:'up',lv:L.lv};saveL()}
+ }
+ renderResult();
+ if(fresh)saveRecord();else updateRecord();
+ renderRef();
+}
+const judge=pc=>pc>=S.ok?['ok','일치']:pc>=S.mid?['mid','부분 일치']:['bad','불일치'];
+function renderResult(){
+ const r=cur;$('#resCard').classList.remove('hidden');setStep(4);
+ $('#rScore').textContent=r.tot;$('#dialArc').setAttribute('stroke-dasharray',(r.tot/100*276.5).toFixed(1)+' 999');
+ $('#dialArc').setAttribute('stroke',r.tot>=S.grades[1]?'url(#gd)':r.tot>=S.grades[3]?'var(--mid)':'var(--bad)');
+ $('#rCap').textContent=r.cmp?'시범 일치율 %':'일치율 %';
+ $('#rMove').textContent=move.n;$('#rGrade').textContent=r.grade;$('#rGradeT').textContent=GT[r.grade];
+ $('#rItem').innerHTML=(r.cmp?`항목 점수 ${r.item}점 (참고) · `:'')+`${lvBadge(r.lv)} 기준${r.diag?' · 진단':''}`;
+ $('#rMeta').textContent=`${view==='s'?'측면':'정면'} · 분석 프레임 ${C.F.length}/${C.n}`+(stuId()?` · ${$('#sId').value} ${$('#sName').value}`:'');
+ const b=$('#lvBan');
+ if(r.ev&&r.ev.t==='diag'){b.className='lvban';b.style.background=`linear-gradient(135deg,${LV[r.ev.lv].c},#14b0e6)`;b.innerHTML=`<svg class="i"><use href="#i-spark"/></svg><span>진단 결과: <b>${LV[r.ev.lv].n} 단계</b>에서 시작해요. ${r.ev.lv<2?`다음 촬영부터 ${S.up}점 이상이면 승급!`:'가장 높은 단계예요. 꾸준히 다듬어 봐요!'}</span>`}
+ else if(r.ev&&r.ev.t==='up'){b.className='lvban';b.style.background='var(--gh)';b.innerHTML=`<svg class="i"><use href="#i-up2"/></svg><span>승급! <b>${LV[r.ev.lv].n} 단계</b>로 올라갔어요. 이제 더 정확한 기준으로 채점해요.</span>`}
+ else b.className='lvban hidden';
+ $('#partWrap').classList.toggle('hidden',!r.cmp);
+ if(r.cmp){const P=r.cmp.part,cl=v=>v>=S.ok?'var(--ok)':v>=S.mid?'var(--mid)':'var(--bad)';
+  $('#parts').innerHTML=[['팔',P.arms],['다리',P.legs],['몸통',P.trunk],['리듬',P.rhythm]].map(([n,v])=>`<div><span>${n}</span><b style="color:${cl(v)}">${v}</b><div class="meter"><i style="width:${v}%;background:${cl(v)}"></i></div></div>`).join('');
+  $('#rDiff').innerHTML=r.cmp.tips.length?r.cmp.tips.map(t=>`<li>${esc(t)}</li>`).join(''):'<li>선생님 동작과 거의 같아요. 멋져요!</li>'}
+ $('#itemNote').textContent=r.cmp?'(참고 점수)':'';
+ const good=r.rows.filter(z=>z.pc>=S.ok),fix=r.rows.filter(z=>z.pc<S.ok);
+ $('#rGood').innerHTML=good.length?good.map(z=>`<li>${esc(z.x.n)}</li>`).join(''):'<li>조금만 더 연습해 봐요!</li>';
+ $('#rFix').innerHTML=fix.length?fix.map(z=>`<li><b>${esc(z.x.n)}</b> — ${esc(z.x.tip)}</li>`).join(''):'<li>모든 항목이 기준 안이에요. 멋져요!</li>';
+ $('#rTable tbody').innerHTML=r.rows.map(z=>{const[c,t]=judge(z.pc);const col=c==='ok'?'var(--ok)':c==='mid'?'var(--mid)':'var(--bad)';
+  return`<tr><td><b>${esc(z.x.n)}</b><small>${esc(z.x.ph)}</small></td><td class="num">${fmtR(z.x,r.lv)}</td><td class="num"><b>${fmt(z.v,M[z.x.k].u)}</b></td><td><div class="meter"><i style="width:${z.pc}%;background:${col}"></i></div><small>${z.pc}%</small></td><td><button class="st ${c}" data-k="${z.x.k}">${t}<u>${z.o?'교사 판정':'자동'}</u></button></td><td class="num">${z.pts}/${z.x.pts}</td></tr>`}).join('');
+ const other=view==='s'?'f':'s';$('#bOther .t').textContent=other==='f'?'정면으로 다시 분석':'측면으로 다시 분석';$('#bOther').disabled=!move[other];
+ $('#bNext').classList.toggle('hidden',S.mode!=='eval');
+ $('#bMakeRef').classList.toggle('hidden',!!stuId());
+ $('#rSum').textContent=summary();
+ drawChart();drawHist();drawOverlay();
+}
+$('#rTable').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const k=b.dataset.k,o=cur.ovr[k];cur.ovr=Object.assign({},cur.ovr,{[k]:o===undefined?'ok':o==='ok'?'bad':undefined});if(cur.ovr[k]===undefined)delete cur.ovr[k];score('update')});
+function summary(){
+ const r=cur,who=stuId()?`[${$('#sId').value.trim()} ${$('#sName').value.trim()}] `.replace('[ ','['):'';
+ const good=r.rows.filter(z=>z.pc>=S.ok).map(z=>z.x.n),fix=r.rows.filter(z=>z.pc<S.ok).map(z=>z.x.n+'('+z.x.tip+')');
+ let s=`${who}${move.n} · ${LV[r.lv].n} 단계${r.diag?' 진단':''} · ${r.cmp?'시범 일치율':'일치율'} ${r.tot}% · ${r.grade}(${GT[r.grade]})`;
+ if(r.cmp)s+=`\n시범 비교: 팔 ${r.cmp.part.arms} · 다리 ${r.cmp.part.legs} · 몸통 ${r.cmp.part.trunk} · 리듬 ${r.cmp.part.rhythm} (항목 점수 ${r.item})`+(r.cmp.tips.length?`\n선생님과 다른 점: ${r.cmp.tips.join(' / ')}`:'');
+ return s+`\n잘한 동작: ${good.join(', ')||'없음'}\n고칠 동작: ${fix.join(' / ')||'없음'}`;
+}
+$('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#rSum').textContent);toast('요약을 복사했어요.')}catch(e){const r=document.createRange();r.selectNodeContents($('#rSum'));getSelection().removeAllRanges();getSelection().addRange(r);toast('복사가 막혀 있어요. 선택된 글을 길게 눌러 복사해 주세요.')}};
+$('#bOther').onclick=()=>{view=view==='s'?'f':'s';renderRef();score('update');toast('같은 영상을 '+(view==='s'?'측면':'정면')+' 기준으로 다시 채점했어요.')};
+$('#bReplay').onclick=()=>{vid.currentTime=+$('#tA').value;vid.play().catch(()=>{});goTo($('#vidCard'))};
+$('#bNext').onclick=()=>{nextStudent();$('#resCard').classList.add('hidden');setStep(2);toast(`다음 학생: ${$('#sId').value} ${$('#sName').value}`);goTo($('#bCam'))};
+
+/* ---------- overlay ---------- */
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+function nearest(t){if(!frames)return null;let b=null,bd=1e9;for(const f of frames){const d=Math.abs(f.t-t);if(d<bd){bd=d;b=f}}return bd<.25?b:null}
+function drawOverlay(){
+ const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
+ const f=nearest(vid.currentTime);if(!f||!f.lm||!vid.videoWidth)return;
+ const sc=Math.min(r.width/vid.videoWidth,r.height/vid.videoHeight),ox=(r.width-vid.videoWidth*sc)/2,oy=(r.height-vid.videoHeight*sc)/2;
+ const P=i=>[ox+f.lm[i].x*sc,oy+f.lm[i].y*sc];
+ if(cur&&cur.cmp&&C){const R=getRef(cur.move);let fi=0,bd=1e9;C.F.forEach((q,i)=>{const d=Math.abs(q.t-f.t);if(d<bd){bd=d;fi=i}});
+  if(R&&bd<.25){const a=R.fr[cur.cmp.map[fi]]||R.fr[0],q=C.F[fi],s=C.T*sc,hx=ox+q.hp.x*sc,hy=oy+q.hp.y*sc,m=cur.cmp.sw?-1:1;
+   const pts=[];for(let k=0;k<13;k++)pts.push([hx+m*a[2+2*k]*s,hy+a[3+2*k]*s]);g.globalAlpha=.9;drawSkel(g,pts,s,'#fff',Math.max(3,s*.05),true);g.globalAlpha=1}}
+ const bad=new Set();if(cur)cur.rows.forEach(z=>{if(z.pc<S.mid){if(/knee|prep|land|thigh|free|lead|split|stride|close|gap/i.test(z.x.k))[25,26,27,28].forEach(i=>bad.add(i));if(/elbow|arm|opp|hands/i.test(z.x.k))[13,14,15,16].forEach(i=>bad.add(i));if(/lean|flat|finish|tuck|face/i.test(z.x.k))[11,12,23,24].forEach(i=>bad.add(i))}});
+ g.lineCap='round';g.lineWidth=4;
+ for(const[a,b]of BONES){const A=P(a),B=P(b);g.strokeStyle=bad.has(a)&&bad.has(b)?'#ff6a5c':'#3ccf8e';g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()}
+ g.fillStyle='#ffd23f';for(const i of[0,11,12,13,14,15,16,23,24,25,26,27,28]){const[x,y]=P(i);g.beginPath();g.arc(x,y,4,0,7);g.fill()}
+ g.font='700 13px "Pretendard Variable",sans-serif';
+ const lab=(i,v)=>{if(!Number.isFinite(v))return;const[x,y]=P(i),t=Math.round(v)+'°';const w=g.measureText(t).width+8;g.fillStyle='rgba(8,16,34,.75)';g.fillRect(x+8,y-10,w,20);g.fillStyle='#ffd23f';g.fillText(t,x+12,y+5)};
+ lab(25,ang(f.lm[23],f.lm[25],f.lm[27]));lab(26,ang(f.lm[24],f.lm[26],f.lm[28]));lab(13,ang(f.lm[11],f.lm[13],f.lm[15]));lab(14,ang(f.lm[12],f.lm[14],f.lm[16]));
+ drawChart();
+}
+const loop=()=>{drawOverlay();if(!vid.paused&&!vid.ended)(vid.requestVideoFrameCallback?vid.requestVideoFrameCallback(loop):requestAnimationFrame(loop))};
+vid.addEventListener('play',loop);vid.addEventListener('seeked',drawOverlay);
+const ro=new ResizeObserver(()=>{drawOverlay();drawHist()});ro.observe($('.vbox'));ro.observe($('#chart'));
+
+/* ---------- charts ---------- */
+let chartK='knee';
+$('#chartTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;chartK=b.dataset.k;[...$('#chartTabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart()});
+function drawChart(){
+ const s=$('#chart');if(!C||!s.clientWidth){return}
+ const W=s.clientWidth,H=s.clientHeight,pl=36,pr=10,pt=10,pb=24,F=C.F,t0=F[0].t,t1=F[F.length-1].t||t0+1;
+ const ser=chartK==='knee'?[['왼 무릎',F.map(f=>f.kL),'#2457f5'],['오른 무릎',F.map(f=>f.kR),'#ff5a4e']]:chartK==='elbow'?[['왼 팔꿈치',F.map(f=>f.eL),'#2457f5'],['오른 팔꿈치',F.map(f=>f.eR),'#ff5a4e']]:[['엉덩이 높이',F.map(f=>f.hipH),'#2457f5']];
+ const all=ser.flatMap(x=>fin(x[1]));let lo=chartK==='hip'?Math.min(0,...all):0,hi=chartK==='hip'?Math.max(1,...all)*1.1:180;
+ const X=t=>pl+(t-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
+ let o='';const ticks=chartK==='hip'?[lo,(lo+hi)/2,hi]:[0,45,90,135,180];
+ for(const v of ticks)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${chartK==='hip'?v.toFixed(1):v+'°'}</text>`;
+ F.forEach(f=>{if(f.fly)o+=`<rect x="${X(f.t)-2}" y="${pt}" width="4" height="${H-pt-pb}" fill="var(--hot)" opacity=".12"/>`});
+ ser.forEach(([n,v,c],k)=>{const d=v.map((y,i)=>Number.isFinite(y)?`${X(F[i].t).toFixed(1)},${Y(y).toFixed(1)}`:null).filter(Boolean).join(' ');o+=`<polyline points="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/><text x="${W-pr-4}" y="${pt+14+k*16}" text-anchor="end" font-size="12" font-weight="700" fill="${c}">${n}</text>`});
+ if(W>520)o+=`<text x="${pl}" y="${H-6}" font-size="12" fill="var(--mut)">${t0.toFixed(1)}초</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mut)">${t1.toFixed(1)}초 · 주황 띠 = 두 발이 뜬 순간</text>`;
+ const ct=vid.currentTime;if(ct>=t0&&ct<=t1)o+=`<line x1="${X(ct)}" x2="${X(ct)}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+ s.innerHTML=o;
+}
+function lineSvg(L,W,H,cuts){
+ const pl=28,pr=10,pt=14,pb=20,n=L.length,X=i=>n<2?(pl+W-pr)/2:pl+i/(n-1)*(W-pl-pr),Y=v=>pt+(1-v/100)*(H-pt-pb);
+ let o=`<rect x="${pl}" y="${Y(100)}" width="${W-pl-pr}" height="${Y(cuts[1])-Y(100)}" fill="#ff5a4e" opacity=".06"/><rect x="${pl}" y="${Y(cuts[1])}" width="${W-pl-pr}" height="${Y(cuts[0])-Y(cuts[1])}" fill="#2457f5" opacity=".06"/><rect x="${pl}" y="${Y(cuts[0])}" width="${W-pl-pr}" height="${Y(0)-Y(cuts[0])}" fill="#0ea5c6" opacity=".06"/>`;
+ for(const v of[0,cuts[0],cuts[1],100])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v&&v<100?'stroke-dasharray="3 3"':''}/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`;
+ if(n>1)o+=`<polyline points="${L.map((r,i)=>X(i).toFixed(1)+','+Y(r.score).toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="2"/>`;
+ L.forEach((r,i)=>{const c=LV[r.lv??1].c;o+=`<circle cx="${X(i)}" cy="${Y(r.score)}" r="${r.diag?6:4.5}" fill="${r.diag?'var(--solid)':c}" stroke="${c}" stroke-width="${r.diag?3:0}"/>`;
+  if(i>0&&(r.lv??1)>(L[i-1].lv??1))o+=`<text x="${X(i)}" y="${Y(r.score)-9}" text-anchor="middle" font-size="11" font-weight="800" fill="${c}">▲</text>`;
+  if(i===n-1||i===0)o+=`<text x="${X(i)+(i===0&&n>1?0:0)}" y="${Y(r.score)+(r.score>85?16:-9)+(i>0&&(r.lv??1)>(L[i-1].lv??1)?-10:0)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${r.score}</text>`});
+ o+=`<text x="${pl}" y="${H-5}" font-size="11" fill="var(--mut)">${esc(L[0].date.slice(5))}</text>`+(n>1?`<text x="${W-pr}" y="${H-5}" text-anchor="end" font-size="11" fill="var(--mut)">${esc(L[n-1].date.slice(5))} · ${n}회</text>`:'');
+ return o;
+}
+function drawHist(){
+ const w=$('#histWrap'),s=$('#hist'),sid=stuId();
+ const L=recs.filter(r=>r.move===move.id&&(sid?(r.sid||r.name)===sid:r.mode==='lesson'&&!(r.sid||r.name))).slice(-15);
+ if(L.length<2||!cur){w.classList.add('hidden');return}w.classList.remove('hidden');
+ $('#histNote').textContent=sid?`(${$('#sName').value||sid} · ${move.n})`:`(${move.n} 최근 ${L.length}회)`;
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ s.innerHTML=lineSvg(L,W,H,S.lvCut);
+}
+
+/* ---------- records ---------- */
+function saveRecord(){
+ const r={id:Date.now().toString(36),ts:new Date().toLocaleString('ko-KR'),date:S.mode==='eval'?$('#sDate').value||today():today(),mode:S.mode,sid:$('#sId').value.trim(),name:$('#sName').value.trim(),move:cur.move,view:cur.view,score:cur.tot,item:cur.item,ref:cur.cmp?cur.cmp.score:null,part:cur.cmp?cur.cmp.part:null,lv:cur.lv,diag:cur.diag,grade:cur.grade,items:cur.rows.map(z=>({n:z.x.n,v:fmt(z.v,M[z.x.k].u),pc:z.pc})),sum:summary()};
+ recs.push(r);cur.recId=r.id;saveR();renderRecs();drawHist();
+ if(cur.ev)return;
+ if(S.mode==='eval'&&(r.sid||r.name)){const best=Math.max(...recs.filter(x=>x.mode==='eval'&&(x.sid||x.name)===(r.sid||r.name)&&x.move===r.move).map(x=>x.score));toast(best>r.score?`기록했어요. 최고점 ${best}점이 평가에 반영돼요.`:`평가 기록에 저장했어요 (${r.score}점).`)}else toast('기록에 저장했어요.');
+}
+function updateRecord(){const r=recs.find(x=>x.id===cur.recId);if(!r)return;Object.assign(r,{view:cur.view,score:cur.tot,item:cur.item,ref:cur.cmp?cur.cmp.score:null,part:cur.cmp?cur.cmp.part:null,grade:cur.grade,items:cur.rows.map(z=>({n:z.x.n,v:fmt(z.v,M[z.x.k].u),pc:z.pc})),sum:summary()});saveR();renderRecs();drawHist()}
+const mvName=id=>(MOVES.find(m=>m.id===id)||{}).n||id;
+const who=r=>r.sid||r.name||'';
+function shown(){
+ let L=recs.filter(r=>r.mode===S.mode&&(!$('#fMove').value||r.move===$('#fMove').value));
+ if($('#fBest').checked){const m=new Map();for(const r of L){const k=who(r)+'|'+r.move;if(!m.has(k)||m.get(k).score<r.score)m.set(k,r)}L=[...m.values()].sort((a,b)=>(a.sid||'').localeCompare(b.sid||'')||a.move.localeCompare(b.move))}
+ else L=L.slice().reverse();
+ return L;
+}
+let recView='grow';
+$('#recTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;recView=b.dataset.v;[...$('#recTabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderRecs()});
+function renderRecs(){
+ $('#pGrow').classList.toggle('hidden',recView!=='grow');$('#pClass').classList.toggle('hidden',recView!=='class');$('#pList').classList.toggle('hidden',recView!=='list');
+ if(recView==='grow')renderGrow();else if(recView==='class')renderClass();
+ const L=shown();
+ $('#recTable tbody').innerHTML=L.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.sid)}</td><td>${esc(r.name)}</td><td>${esc(mvName(r.move))}${r.diag?' <small style="display:inline;color:var(--hot)">진단</small>':''}</td><td class="num"><b>${r.score}</b></td><td>${r.lv!=null?lvBadge(r.lv):''}</td><td>${esc(r.grade)}</td><td><button class="x" data-del="${esc(r.id)}" aria-label="기록 삭제"><svg class="i" style="width:18px;height:18px"><use href="#i-x"/></svg></button></td></tr>`).join('');
+ $('#recEmpty').classList.toggle('hidden',L.length>0);$('#recTable').classList.toggle('hidden',!L.length);
+ const mine=recs.filter(r=>r.mode===S.mode).slice().reverse();
+ $('#recPick').innerHTML=`<option value="">${mine.length?'기록 '+mine.length+'개 · 골라서 다시 보기':'분석한 영상이 여기에 차례대로 쌓여요'}</option>`+mine.map(r=>`<option value="${esc(r.id)}">${esc(r.date)} ${esc(r.name||r.sid||'')} ${esc(mvName(r.move))} ${r.score}점</option>`).join('');
+}
+function students(){const m=new Map();for(const r of recs){const k=who(r);if(k&&!m.has(k))m.set(k,{sid:r.sid,name:r.name})}return[...m.entries()].sort((a,b)=>String(a[1].sid||a[0]).localeCompare(String(b[1].sid||b[0])))}
+function renderGrow(){
+ const st=students(),sel=$('#gStu'),keep=sel.value||stuId();
+ sel.innerHTML=st.length?st.map(([k,v])=>`<option value="${esc(k)}">${esc([v.sid,v.name].filter(Boolean).join(' '))}</option>`).join(''):'<option value="">아직 이름이 있는 기록이 없어요</option>';
+ if(st.some(([k])=>k===keep))sel.value=keep;
+ const k=sel.value,L=recs.filter(r=>who(r)===k&&k);
+ if(!L.length){$('#gSum').innerHTML='';$('#gGrid').innerHTML='<div class="empty">학생 이름이나 학번을 넣고 촬영하면 진단과 성장 그래프가 여기에 쌓여요.</div>';return}
+ const byM=MOVES.map(m=>[m,L.filter(r=>r.move===m.id)]).filter(([,a])=>a.length);
+ const gains=byM.filter(([,a])=>a.length>1).map(([,a])=>a[a.length-1].score-a[0].score);
+ const ups=byM.reduce((s,[m])=>s+((levels[lvKey(k,m.id)]||{hist:[]}).hist.filter(h=>h.why==='승급').length),0);
+ $('#gSum').innerHTML=`<div><b>${L.length}</b><span>전체 촬영</span></div><div><b>${gains.length?(mean(gains)>=0?'+':'')+Math.round(mean(gains)):'—'}</b><span>진단 대비 평균 변화</span></div><div><b>${ups}</b><span>승급 횟수</span></div>`;
+ $('#gGrid').innerHTML=byM.map(([m,a])=>{const Lv=levels[lvKey(k,m.id)],d=a.find(r=>r.diag)||a[0],last=a[a.length-1],g=last.score-d.score;
+  return`<div class="gcard"><div class="gh"><h4>${esc(m.n)}</h4>${Lv?lvBadge(Lv.lv):''}</div><p>진단 ${d.score} → 최근 ${last.score} <b style="color:${g>=0?'var(--ok)':'var(--bad)'}">${g>=0?'+':''}${g}</b> · 최고 ${Math.max(...a.map(r=>r.score))}</p><svg viewBox="0 0 320 150">${lineSvg(a.slice(-20),320,150,S.lvCut)}</svg></div>`}).join('');
+}
+function renderClass(){
+ const sel=$('#cMove');if(!sel.options.length)sel.innerHTML=MOVES.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('');
+ if(!sel.dataset.set){sel.value=move.id;sel.dataset.set=1}
+ const id=sel.value,st=students(),rows=[];
+ for(const[k,v]of st){const a=recs.filter(r=>who(r)===k&&r.move===id);if(!a.length)continue;const d=a.find(r=>r.diag)||a[0],last=a[a.length-1],Lv=levels[lvKey(k,id)];rows.push({v,d:d.score,last:last.score,best:Math.max(...a.map(r=>r.score)),n:a.length,lv:Lv?Lv.lv:last.lv,g:last.score-d.score})}
+ $('#clsTable tbody').innerHTML=rows.map(r=>`<tr><td>${esc(r.v.sid)}</td><td>${esc(r.v.name)}</td><td class="num">${r.d}</td><td class="num"><b>${r.last}</b></td><td class="num">${r.best}</td><td class="num">${r.n}</td><td>${r.lv!=null?lvBadge(r.lv):''}</td><td class="num" style="color:${r.g>=0?'var(--ok)':'var(--bad)'};font-weight:700">${r.g>=0?'+':''}${r.g}</td></tr>`).join('');
+ $('#clsEmpty').classList.toggle('hidden',rows.length>0);$('#clsTable').classList.toggle('hidden',!rows.length);
+}
+$('#gStu').onchange=renderGrow;$('#cMove').onchange=renderClass;
+$('#fMove').innerHTML='<option value="">모든 동작</option>'+MOVES.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('');
+$('#fMove').onchange=renderRecs;$('#fBest').onchange=renderRecs;
+$('#recTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.sure){recs=recs.filter(r=>r.id!==b.dataset.del);saveR();renderRecs();toast('기록을 지웠어요.')}else{b.dataset.sure=1;b.textContent='지우기?';b.style.color='var(--bad)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.innerHTML='<svg class="i" style="width:18px;height:18px"><use href="#i-x"/></svg>';b.style.color=''}},3000)}});
+$('#recPick').onchange=e=>{const r=recs.find(x=>x.id===e.target.value);if(!r)return;openPast(r);e.target.value=''};
+function openPast(r){
+ const d=$('#dPast')||Object.assign(document.createElement('div'),{id:'dPast',className:'dlg hidden'});
+ if(!d.isConnected){document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))closeD()})}
+ d.innerHTML=`<div style="max-width:620px"><div class="hd"><h2>${esc(mvName(r.move))} · ${r.score}점 ${esc(r.grade)}</h2><button class="ib" data-close aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button></div><p class="note" style="margin:0">${esc(r.ts)} · ${r.view==='s'?'측면':'정면'} ${r.lv!=null?'· '+LV[r.lv].n+' 단계':''}${r.diag?' · 진단':''} ${r.name||r.sid?'· '+esc(r.sid)+' '+esc(r.name):''}</p><table><thead><tr><th>항목</th><th class="num">내 값</th><th class="num">일치도</th></tr></thead><tbody>${r.items.map(i=>`<tr><td>${esc(i.n)}</td><td class="num">${esc(i.v)}</td><td class="num">${i.pc}%</td></tr>`).join('')}</tbody></table><pre class="summary">${esc(r.sum)}</pre></div>`;
+ openD('#dPast');
+}
+let clearArm=0;$('#bClear').onclick=()=>{const n=recs.filter(r=>r.mode===S.mode).length;if(!n){toast('지울 기록이 없어요.');return}
+ if(Date.now()-clearArm<3000){recs=recs.filter(r=>r.mode!==S.mode);saveR();renderRecs();$('#bClear .t').textContent='목록 비우기';toast('목록을 비웠어요.')}else{clearArm=Date.now();$('#bClear .t').textContent=`한 번 더 누르면 ${n}개 삭제`;setTimeout(()=>$('#bClear .t').textContent='목록 비우기',3000)}};
+
+/* ---------- files out ---------- */
+function plainDownload(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function saveFile(name,data,type){
+ if(dl){try{await dl.save({filename:name,data:new Blob([data],{type})});toast('파일을 저장했어요.');return}catch(e){if(e&&/cancel|declin|abort/i.test(String(e.code||e.message||e)))return}}
+ if(!(window.claude&&window.claude.use)){try{plainDownload(name,data,type);toast('파일을 저장했어요.');return}catch(e){}}
+ try{await navigator.clipboard.writeText(typeof data==='string'?data:'');toast('파일 저장이 안 되는 화면이라 내용을 복사했어요. 메모장에 붙여 넣어 저장하세요.')}catch(e){toast('이 화면에서는 파일을 저장할 수 없어요.')}
+}
+const csvQ=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$('#bCsv').onclick=()=>{const L=shown();if(!L.length){toast('받을 기록이 없어요.');return}
+ const rows=[['날짜','모드','학번','이름','동작','방향','단계','진단','점수','시범 일치율','항목 점수','등급','항목별 일치도','요약']].concat(L.map(r=>[r.date,r.mode==='eval'?'수행평가':'수업',r.sid,r.name,mvName(r.move),r.view==='s'?'측면':'정면',r.lv!=null?LV[r.lv].n:'',r.diag?'진단':'',r.score,r.ref??'',r.item??r.score,r.grade,r.items.map(i=>i.n+' '+i.pc+'%').join(' / '),r.sum.replace(/\n/g,' | ')]));
+ saveFile(`동작분석_${S.mode==='eval'?'평가':'수업'}_${today()}.csv`,'﻿'+rows.map(r=>r.map(csvQ).join(',')).join('\r\n'),'text/csv')};
+$('#bBackup').onclick=()=>saveFile(`동작분석_백업_${today()}.json`,JSON.stringify({v:2,recs,roster,levels,set:S}),'application/json');
+$('#fRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.recs))throw 0;const ids=new Set(recs.map(r=>r.id));const add=d.recs.filter(r=>r&&typeof r.id==='string'&&!ids.has(r.id)&&Number.isFinite(+r.score)&&Array.isArray(r.items));recs=recs.concat(add);saveR();
+ if(d.levels&&typeof d.levels==='object')for(const[k,v]of Object.entries(d.levels))if(!levels[k]&&v&&[0,1,2].includes(v.lv))levels[k]={lv:v.lv,diag:+v.diag||0,date:String(v.date||''),hist:Array.isArray(v.hist)?v.hist.filter(h=>h&&[0,1,2].includes(h.lv)).map(h=>({date:String(h.date||''),lv:h.lv,why:String(h.why||'')})):[]};saveL();
+ if(Array.isArray(d.roster)&&!roster.length){roster=d.roster.filter(r=>r&&r.id&&r.name).map(r=>({id:String(r.id),name:String(r.name)}));store.set('fms-roster',roster);renderRoster()}renderRecs();renderLvInfo();toast(`기록 ${add.length}개를 불러왔어요.`)}catch(err){toast('백업 파일을 읽지 못했어요.')}};
+$('#bReport').onclick=()=>{
+ const L=shown();if(!L.length){toast('리포트로 만들 기록이 없어요.');return}
+ const byMove={};L.forEach(r=>{(byMove[r.move]=byMove[r.move]||[]).push(r.score)});
+ const html=`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>동작분석 리포트</title><style>body{font:14px/1.5 sans-serif;margin:32px;color:#111}h1{font-size:24px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ccc;padding:6px;text-align:left}.pg{page-break-before:always}pre{white-space:pre-wrap;background:#f3f5fa;padding:8px}</style><h1>움직임 기술 동작분석 리포트 (${S.mode==='eval'?'수행평가':'수업'})</h1><p>만든 날: ${today()} · 기록 ${L.length}개 · 인쇄(Ctrl+P)해서 PDF로 저장할 수 있어요.</p><h2>동작별 요약</h2><table><tr><th>동작</th><th>기록 수</th><th>평균</th><th>최고</th></tr>${Object.entries(byMove).map(([k,v])=>`<tr><td>${esc(mvName(k))}</td><td>${v.length}</td><td>${Math.round(mean(v))}</td><td>${Math.max(...v)}</td></tr>`).join('')}</table><h2>전체 기록</h2><table><tr><th>날짜</th><th>학번</th><th>이름</th><th>동작</th><th>단계</th><th>점수</th><th>등급</th></tr>${L.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.sid)}</td><td>${esc(r.name)}</td><td>${esc(mvName(r.move))}${r.diag?' (진단)':''}</td><td>${r.lv!=null?LV[r.lv].n:''}</td><td>${r.score}</td><td>${esc(r.grade)}</td></tr>`).join('')}</table>${L.map(r=>`<div class="pg"><h2>${esc(r.name||r.sid||'')} ${esc(mvName(r.move))} — ${r.score}점 (${esc(r.grade)})</h2><p>${esc(r.ts)}</p><table><tr><th>항목</th><th>내 값</th><th>일치도</th></tr>${r.items.map(i=>`<tr><td>${esc(i.n)}</td><td>${esc(i.v)}</td><td>${i.pc}%</td></tr>`).join('')}</table><pre>${esc(r.sum)}</pre></div>`).join('')}</html>`;
+ saveFile(`동작분석_리포트_${today()}.html`,html,'text/html');
+};
+
+/* ---------- tab bar ---------- */
+const tabBtns=[...document.querySelectorAll('#tabbar [data-go]')];
+const tabOn=id=>tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+tabBtns.forEach(b=>b.onclick=()=>{let el=$('#'+b.dataset.go);
+ if(b.dataset.go==='resCard'&&el.classList.contains('hidden')){el=$('#vidCard');if(el.classList.contains('hidden')){toast('아직 결과가 없어요. 먼저 촬영하고 분석해 주세요.');return}}
+ goTo(el);tabOn(b.dataset.go)});
+$('#tabCam').onclick=()=>$('#bCam').click();
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id=e.target.id==='vidCard'?'resCard':e.target.id;tabOn(id)}},{rootMargin:'-45% 0px -50% 0px'});
+['secMove','refCard','vidCard','resCard','recSec'].forEach(id=>io.observe($('#'+id)));
+
+/* ---------- init ---------- */
+renderMoves();renderRef();renderRoster();renderMode();
+fetch('refs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;refsFile=cleanRefs(d);if(Object.keys(refsFile).length){renderMoves();renderRef()}}).catch(()=>{});
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+}
+</script>
+</body>
+</html>
